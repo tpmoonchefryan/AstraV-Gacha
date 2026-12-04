@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -5,11 +6,34 @@ import react from "@vitejs/plugin-react";
 
 const portalDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(portalDir, "..");
+const outDir = path.join(repoRoot, "dist-portal");
+
+const GAME_ONLY_PUBLIC_FILES = [
+  "_redirects",
+  "_headers",
+  "sw.js",
+  "manifest.webmanifest",
+  "healthz",
+];
+
+function stripGameOnlyPublicFiles() {
+  return {
+    name: "strip-game-only-public-files",
+    closeBundle() {
+      for (const rel of GAME_ONLY_PUBLIC_FILES) {
+        const target = path.join(outDir, rel);
+        if (fs.existsSync(target)) {
+          fs.rmSync(target, { force: true });
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig({
   root: portalDir,
   publicDir: path.join(repoRoot, "public"),
-  plugins: [react()],
+  plugins: [react(), stripGameOnlyPublicFiles()],
   resolve: {
     alias: {
       "@game": path.join(repoRoot, "src"),
@@ -18,7 +42,7 @@ export default defineConfig({
   },
   build: {
     target: "es2022",
-    outDir: path.join(repoRoot, "dist-portal"),
+    outDir,
     emptyOutDir: true,
     sourcemap: false,
   },
