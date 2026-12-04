@@ -4,6 +4,7 @@ import { CardDeckStack, type CardDeckItem } from "@tcrn/ui-react/approved";
 type DeckProps = Omit<ComponentProps<typeof CardDeckStack>,
   "activeIndex" | "onActiveIndexChange" | "onBeforeFlip" | "onReplay"> & {
   onReveal: (card: CardDeckItem) => void;
+  onActiveIndexChange?: (index: number) => void;
 };
 
 const topSlot = ".tcrn-card-deck__slot--d0";
@@ -27,10 +28,15 @@ function revealBack(root: HTMLElement | null) {
   }
 }
 
-export function GuidedCardDeck({ onReveal, ...props }: DeckProps) {
+export function GuidedCardDeck({ onReveal, onActiveIndexChange, ...props }: DeckProps) {
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const [index, setIndex] = useState(0);
+
+  const handleIndexChange = (next: number) => {
+    setIndex(next);
+    onActiveIndexChange?.(next);
+  };
 
   useLayoutEffect(() => {
     // The next card is already back-up underneath the current one.
@@ -83,9 +89,9 @@ export function GuidedCardDeck({ onReveal, ...props }: DeckProps) {
         event.stopPropagation();
         revealBack(root.current);
       }}>
-      <CardDeckStack {...props} activeIndex={index} onActiveIndexChange={setIndex}
+      <CardDeckStack {...props} activeIndex={index} onActiveIndexChange={handleIndexChange}
         onBeforeFlip={item => { started.current = true; onReveal(item); }}
-        onReplay={() => { started.current = false; setIndex(0); }} />
+        onReplay={() => { started.current = false; handleIndexChange(0); }} />
     </div>
   );
 }

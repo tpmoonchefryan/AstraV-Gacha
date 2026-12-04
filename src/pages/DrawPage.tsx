@@ -35,6 +35,7 @@ import {
   toCollectibleRarity,
   VtuberCard,
 } from "../components/VtuberCard";
+import { getActiveRoleChannelUrl } from "../lib/role-channels";
 import { useGame } from "../state/GameContext";
 
 const RARITY_RANK: Record<Rarity, number> = {
@@ -188,6 +189,14 @@ export function DrawPage({ onNavigate, onRevealChange }: DrawPageProps) {
   const [pendingOshiCount, setPendingOshiCount] = useState<number>(1);
   const [detailSeq, setDetailSeq] = useState<number | null>(null);
   const [shareSeq, setShareSeq] = useState<number | null>(null);
+  const [batchActiveIndex, setBatchActiveIndex] = useState<number>(0);
+  const [batchRevealedSeqs, setBatchRevealedSeqs] = useState<ReadonlySet<number>>(() => new Set());
+  const firstOverlaySeq = overlay?.serialSeqs[0] ?? null;
+
+  useEffect(() => {
+    setBatchActiveIndex(0);
+    setBatchRevealedSeqs(new Set());
+  }, [firstOverlaySeq]);
   const selectedPack = useMemo(() => {
     if (inStockPacks.length === 0) return null;
     return (
@@ -615,8 +624,25 @@ export function DrawPage({ onNavigate, onRevealChange }: DrawPageProps) {
     : null;
   const singleCard = revealedCards.length === 1 ? revealedCards[0] : null;
   const singleMeta = singleCard ? findCardAndMeta(singleCard.serialSeq) : null;
+  const singleChannelUrl =
+    singleMeta?.roleIndex && singleMeta.detail
+      ? getActiveRoleChannelUrl(singleMeta.roleIndex.id, singleMeta.detail.dna.status)
+      : null;
   const detailMeta = findCardAndMeta(detailSeq);
   const shareMeta = findCardAndMeta(shareSeq);
+
+  const batchTopCard =
+    overlay?.phase === "batch" && !summaryVisible
+      ? (revealedCards[batchActiveIndex] ?? null)
+      : null;
+  const batchTopMeta =
+    batchTopCard && batchRevealedSeqs.has(batchTopCard.serialSeq)
+      ? findCardAndMeta(batchTopCard.serialSeq)
+      : null;
+  const batchTopChannelUrl =
+    batchTopMeta?.roleIndex && batchTopMeta.detail
+      ? getActiveRoleChannelUrl(batchTopMeta.roleIndex.id, batchTopMeta.detail.dna.status)
+      : null;
 
   const packRemainingStock = overlay
     ? (save.inventory.find((p) => p.packId === overlay.packId)?.quantity ?? 0)
@@ -1016,6 +1042,21 @@ export function DrawPage({ onNavigate, onRevealChange }: DrawPageProps) {
                     >
                       {dict.drawStudio.shareGift}
                     </Button>
+                    {singleChannelUrl && (
+                      <a
+                        href={singleChannelUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="av-stage-link-btn av-stage-link-btn--sm"
+                        data-testid="go-to-channel-link"
+                      >
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polygon points="6 4 20 12 6 20 6 4" />
+                        </svg>
+                        <span>{dict.collection.goToChannelBtn}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               )}
@@ -1026,9 +1067,18 @@ export function DrawPage({ onNavigate, onRevealChange }: DrawPageProps) {
                   key={overlay.serialSeqs[0]}
                   items={deckItems}
                   reducedMotion={window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+                  onActiveIndexChange={setBatchActiveIndex}
                   onReveal={(item) => {
                     sfx.playReveal(item.rarity);
                     const seq = Number(item.id.replace("card-", ""));
+                    if (Number.isFinite(seq)) {
+                      setBatchRevealedSeqs((prev) => {
+                        if (prev.has(seq)) return prev;
+                        const next = new Set(prev);
+                        next.add(seq);
+                        return next;
+                      });
+                    }
                     const flags = Number.isFinite(seq) ? overlay.feedback.discoveriesBySeq.get(seq) : undefined;
                     if (flags && (flags.isNewRole || flags.isNewOutfit || flags.hasPerfectStat)) {
                       const d = item.rarity === "ur" ? 1320 : item.rarity === "ssr" ? 900 : item.rarity === "sr" ? 620 : 280;
@@ -1138,6 +1188,23 @@ export function DrawPage({ onNavigate, onRevealChange }: DrawPageProps) {
                     </div>
                   }
                 />
+                {batchTopChannelUrl && (
+                  <div className="av-batch-channel-bar">
+                    <a
+                      href={batchTopChannelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="av-stage-link-btn av-stage-link-btn--sm"
+                      data-testid="batch-go-to-channel-link"
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polygon points="6 4 20 12 6 20 6 4" />
+                      </svg>
+                      <span>{dict.collection.goToChannelBtn}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                )}
               </div>
             )}
           </CollectibleStage>

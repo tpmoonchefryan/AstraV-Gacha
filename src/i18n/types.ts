@@ -236,6 +236,7 @@ export interface UiDictionary {
     cardIdLabel: string;
     cardScoreLabel: string;
     openDetailShareBtn: string;
+    goToChannelBtn: string;
   };
   achievements: {
     levelLabel: string;
@@ -310,5 +311,9 @@ export interface UiDictionary {
     themeLightBtn: string;
     themeDarkBtn: string;
     soundPreference: string;
+    communityTitle: string;
+    communityDesc: string;
+    githubRepoBtn: string;
+    proposeVtuberBtn: string;
   };
 }

@@ -1010,6 +1010,114 @@ button.av-stage-pill {
   gap: var(--tcrn-space-3);
 }
 
+.av-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tcrn-space-2);
+}
+
+.av-stage-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tcrn-space-1h);
+  min-block-size: var(--tcrn-control-height-md);
+  padding-inline: var(--tcrn-space-3);
+  border-radius: var(--tcrn-radius-control);
+  border: 1px solid var(--tcrn-stage-line);
+  background: var(--tcrn-stage-surface-2);
+  color: var(--tcrn-stage-ink);
+  font-size: var(--tcrn-type-size-control);
+  font-weight: var(--tcrn-type-weight-strong);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--tcrn-motion-duration-press) ease, background var(--tcrn-motion-duration-press) ease;
+}
+
+.av-stage-link-btn:hover {
+  border-color: var(--tcrn-rarity-ur-edge);
+  background: color-mix(in srgb, var(--tcrn-stage-surface-2) 78%, var(--tcrn-color-acc) 22%);
+}
+
+.av-stage-link-btn:focus-visible,
+.av-community-github-badge:focus-visible,
+.av-community-propose-btn:focus-visible {
+  outline: 2px solid var(--tcrn-color-acc);
+  outline-offset: 2px;
+}
+
+.av-stage-link-btn--sm {
+  min-block-size: var(--tcrn-control-height-sm);
+  padding-inline: var(--tcrn-space-2h);
+  font-size: var(--tcrn-type-size-control-sm);
+}
+
+.av-batch-channel-bar {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--tcrn-space-1);
+}
+
+.av-community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tcrn-space-2);
+}
+
+.av-community-github-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tcrn-space-2);
+  min-block-size: var(--tcrn-control-height-md);
+  padding: 0 var(--tcrn-space-3);
+  border-radius: var(--tcrn-radius-control);
+  border: 1px solid var(--tcrn-color-line-ctl);
+  background: var(--tcrn-color-panel-2);
+  color: var(--tcrn-color-ink);
+  font-size: var(--tcrn-type-size-control);
+  font-weight: var(--tcrn-type-weight-strong);
+  text-decoration: none;
+  transition: border-color var(--tcrn-motion-duration-press) ease, background var(--tcrn-motion-duration-press) ease;
+}
+
+.av-community-github-badge:hover {
+  border-color: var(--tcrn-color-acc);
+  background: var(--tcrn-color-hover);
+}
+
+.av-community-badge-tag {
+  font-size: var(--tcrn-type-size-caption);
+  padding: 1px 7px;
+  border-radius: var(--tcrn-radius-pill);
+  background: var(--tcrn-color-acc-bg);
+  color: var(--tcrn-color-acc);
+  border: 1px solid var(--tcrn-color-acc-ul);
+}
+
+.av-community-propose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tcrn-space-1h);
+  min-block-size: var(--tcrn-control-height-md);
+  padding: 0 var(--tcrn-space-3);
+  border-radius: var(--tcrn-radius-control);
+  border: 1px solid var(--tcrn-color-acc);
+  background: var(--tcrn-color-acc);
+  color: var(--tcrn-color-on-acc);
+  font-size: var(--tcrn-type-size-control);
+  font-weight: var(--tcrn-type-weight-strong);
+  text-decoration: none;
+  box-shadow: var(--tcrn-elevation-s1);
+  transition: background var(--tcrn-motion-duration-press) ease, transform var(--tcrn-motion-duration-press) ease;
+}
+
+.av-community-propose-btn:hover {
+  background: var(--tcrn-color-acc-2);
+  transform: translateY(-1px);
+}
+
 .av-detail-wish {
   overflow-wrap: anywhere;
   font-size: var(--tcrn-type-size-meta);

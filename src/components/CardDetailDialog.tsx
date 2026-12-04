@@ -20,6 +20,7 @@ import {
   resolveCardTalents,
   VtuberCard,
 } from "./VtuberCard";
+import { getActiveRoleChannelUrl } from "../lib/role-channels";
 
 export interface CardDetailDialogProps {
   open: boolean;
@@ -55,6 +56,11 @@ export function CardDetailDialog({
   const titleName = roleIndex
     ? resolveCharacterName(roleIndex.names, locale)
     : "";
+
+  const channelUrl =
+    roleIndex && detail
+      ? getActiveRoleChannelUrl(roleIndex.id, detail.dna.status)
+      : null;
 
   const metaSummary = useMemo(() => {
     if (!card || !detail || !shared) return null;
@@ -143,13 +149,32 @@ export function CardDetailDialog({
               <CardTalentList talents={talents} />
             </div>
 
-            {onRequestShare && (
-              <Button
-                variant="primary"
-                onClick={() => onRequestShare(card.serialSeq)}
-              >
-                {dict.collection.openDetailShareBtn}
-              </Button>
+            {(onRequestShare || channelUrl) && (
+              <div className="av-detail-actions">
+                {onRequestShare && (
+                  <Button
+                    variant="primary"
+                    onClick={() => onRequestShare(card.serialSeq)}
+                  >
+                    {dict.collection.openDetailShareBtn}
+                  </Button>
+                )}
+                {channelUrl && (
+                  <a
+                    href={channelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="av-stage-link-btn"
+                    data-testid="go-to-channel-link"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                    <span>{dict.collection.goToChannelBtn}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>

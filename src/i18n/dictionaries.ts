@@ -275,6 +275,7 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       cardIdLabel: "卡片编号",
       cardScoreLabel: "综合评分",
       openDetailShareBtn: "分享此卡（礼物码 / 分享图）",
+      goToChannelBtn: "转到频道",
     },
     achievements: {
       levelLabel: "账号等级",
@@ -349,6 +350,10 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       themeLightBtn: "纸墨浅色",
       themeDarkBtn: "夜色深色",
       soundPreference: "抽卡与界面音效",
+      communityTitle: "开源仓库与社区提案",
+      communityDesc: "前往 GitHub 查看本项目源码与反馈问题，或前往官网新增主播提案页面推荐尚未收录的虚拟主播。",
+      githubRepoBtn: "GitHub 开源仓库",
+      proposeVtuberBtn: "新增主播提案",
     },
   },
   en: {
@@ -626,6 +631,7 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       cardIdLabel: "Card ID",
       cardScoreLabel: "Rating",
       openDetailShareBtn: "Share Card (Gift Code / PNG)",
+      goToChannelBtn: "Go to Channel",
     },
     achievements: {
       levelLabel: "Account Level",
@@ -700,6 +706,10 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       themeLightBtn: "Paper Light",
       themeDarkBtn: "Archival Dark",
       soundPreference: "Sound effects",
+      communityTitle: "Open Source & Community",
+      communityDesc: "Explore the AstraV Gacha repository on GitHub or open the official portal to propose a new VTuber.",
+      githubRepoBtn: "GitHub Repository",
+      proposeVtuberBtn: "Propose a VTuber",
     },
   },
   ja: {
@@ -977,6 +987,7 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       cardIdLabel: "カード番号",
       cardScoreLabel: "総合スコア",
       openDetailShareBtn: "カードをシェア（コード・画像）",
+      goToChannelBtn: "チャンネルへ",
     },
     achievements: {
       levelLabel: "アカウントLv",
@@ -1051,6 +1062,10 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       themeLightBtn: "ライト",
       themeDarkBtn: "ダーク",
       soundPreference: "効果音",
+      communityTitle: "オープンソース・コミュニティ",
+      communityDesc: "GitHub でリポジトリや不具合報告を確認したり、公式サイトの提案フォームから新しい VTuber をリクエストできます。",
+      githubRepoBtn: "GitHub リポジトリ",
+      proposeVtuberBtn: "新規ライバーを提案",
     },
   },
   ko: {
@@ -1328,6 +1343,7 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       cardIdLabel: "카드 번호",
       cardScoreLabel: "종합 점수",
       openDetailShareBtn: "카드 공유 (선물 코드 / 이미지)",
+      goToChannelBtn: "채널 바로가기",
     },
     achievements: {
       levelLabel: "계정 레벨",
@@ -1402,6 +1418,10 @@ export const UI_DICTIONARIES: Record<LocaleCode, UiDictionary> = {
       themeLightBtn: "라이트",
       themeDarkBtn: "다크",
       soundPreference: "효과음",
+      communityTitle: "오픈소스 및 커뮤니티",
+      communityDesc: "GitHub 저장소에서 소스와 이슈를 확인하거나, 공식 포털의 제안 양식에서 새 버튜버 추가를 신청할 수 있습니다.",
+      githubRepoBtn: "GitHub 저장소",
+      proposeVtuberBtn: "새 버튜버 제안하기",
     },
   },
 };
