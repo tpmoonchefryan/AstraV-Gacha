@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-tcrn-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b6b65" />
+    <meta
+      name="description"
+      content="AstraV Gacha official portal — explore gameplay, modules, 649 VTubers and 1,652 pixel-art outfits by faction, and propose new VTubers."
+    />
+    <link rel="canonical" href="https://index.vgacha.tcrn-platform.com/" />
+    <link rel="icon" type="image/svg+xml" href="/icons/brand-mark.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <title>AstraV Gacha — Official Portal &amp; VTuber Pixel Roster</title>
+    <script>
+      try {
+        const saved = localStorage.getItem("astrav-portal.theme") || localStorage.getItem("tcrn-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.tcrnTheme = saved;
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.dataset.tcrnTheme = "dark";
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

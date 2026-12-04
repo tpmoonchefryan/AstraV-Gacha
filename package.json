@@ -7,8 +7,11 @@
   "scripts": {
     "build:content": "node scripts/content-release.mjs restore",
     "dev": "pnpm run build:content && vite",
+    "dev:portal": "pnpm run build:content && vite --config portal/vite.portal.config.ts",
     "build": "pnpm run build:content && tsc --noEmit && vite build && node scripts/build-sw-manifest.mjs",
+    "build:portal": "pnpm run build:content && tsc --noEmit && vite build --config portal/vite.portal.config.ts",
     "preview": "vite preview",
+    "preview:portal": "vite preview --config portal/vite.portal.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "pnpm run build:content && vitest run",
     "content:package": "node scripts/content-release.mjs package",

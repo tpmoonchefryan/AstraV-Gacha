@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src"]
+  "include": ["src", "portal/src", "portal/worker"]
 }
