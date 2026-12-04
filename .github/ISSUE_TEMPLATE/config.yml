@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Play AstraV Gacha Online
+    url: https://vgacha.tcrn-platform.com/
+    about: Open the live web application
+  - name: Security & Rightsholder Contact
+    url: https://github.com/tpmoonchefryan/AstraV-Gacha/blob/main/SECURITY.md
+    about: Review security reporting and rightsholder inquiry instructions

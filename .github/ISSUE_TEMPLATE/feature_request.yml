@@ -1,0 +1,24 @@
+name: Feature Request
+description: Suggest a new gameplay feature, QoL improvement, or enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation / 需求背景
+      description: What gameplay or usability gap would this feature solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望方案
+      description: Describe the ideal behavior or UI flow.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Context / 补充说明
+      description: Optional mockups, examples, or edge cases.

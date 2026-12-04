@@ -1,0 +1,42 @@
+{
+  "name": "astrav-gacha",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "build:content": "node scripts/content-release.mjs restore",
+    "dev": "pnpm run build:content && vite",
+    "build": "pnpm run build:content && tsc --noEmit && vite build && node scripts/build-sw-manifest.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build:content && vitest run",
+    "content:package": "node scripts/content-release.mjs package",
+    "test:mobile": "node scripts/test-mobile.mjs"
+  },
+  "dependencies": {
+    "@tcrn/ui-copy-state": "4.2.0",
+    "@tcrn/ui-react": "4.2.0",
+    "@tcrn/ui-tokens": "4.2.0",
+    "pako": "3.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "playwright-core": "1.65.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "~4.1.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "@tcrn/ui-tokens@4.2.0": "file:./vendor/tcrn-ds/4.2.0/tcrn-ui-tokens-4.2.0.tgz",
+      "@tcrn/ui-copy-state@4.2.0": "file:./vendor/tcrn-ds/4.2.0/tcrn-ui-copy-state-4.2.0.tgz",
+      "@tcrn/ui-react@4.2.0": "file:./vendor/tcrn-ds/4.2.0/tcrn-ui-react-4.2.0.tgz"
+    }
+  }
+}

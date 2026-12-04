@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a bug or visual/functional issue in AstraV Gacha
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description / 问题描述
+      description: Briefly describe what went wrong and what you expected to happen.
+      placeholder: Describe the issue clearly...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Device & Browser / 设备与浏览器
+      options:
+        - Mobile Safari (iOS)
+        - Mobile Chrome (Android)
+        - Desktop Chrome / Edge
+        - Desktop Safari
+        - Desktop Firefox
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: locale
+    attributes:
+      label: App Language / 当前界面语言
+      placeholder: zh / en / ja / ko
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or Console Errors / 截图或控制台报错
+      description: Optional screenshots or browser console output (do not attach private data).

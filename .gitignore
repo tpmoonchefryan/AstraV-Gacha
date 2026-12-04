@@ -1,0 +1,8 @@
+node_modules/
+dist/
+/public/content/
+/.release/
+/.wrangler/
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,16 @@
+AstraV Gacha
+Copyright 2026 tpmoonchefryan
+
+Source code, project-authored configuration, and documentation in this
+repository are licensed under the MIT License (see LICENSE).
+
+Project-authored original visual, audio, and packaged game content assets are
+licensed separately under CC BY-NC-SA 4.0 (see LICENSE-ASSETS.md).
+
+This distribution bundles pre-built packages from TCRN Design System
+(@tcrn/ui-react, @tcrn/ui-tokens, @tcrn/ui-copy-state 4.2.0),
+Copyright 2026 TCRN Contributors, licensed under the Apache License,
+Version 2.0 (see vendor/tcrn-ds/4.2.0/LICENSE).
+
+For full third-party software notices and non-official fan-work trademark
+boundaries, see THIRD_PARTY_NOTICES.md.

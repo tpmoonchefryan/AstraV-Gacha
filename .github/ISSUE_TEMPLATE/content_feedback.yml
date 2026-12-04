@@ -1,0 +1,30 @@
+name: Content, Pixel Art, or Localization Feedback
+description: Report an issue with a VTuber pixel sprite, outfit, roster entry, or translation
+title: "[Content]: "
+labels: ["content"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feedback Type / 反馈类别
+      options:
+        - Pixel sprite / outfit accuracy (像素造型/衣装)
+        - Name or localization correction (名称或翻译勘误)
+        - Roster / faction info (主播清单/阵营信息)
+        - Rightsholder inquiry (权利人联系)
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Character / Card / Language / 涉及角色、卡面或语言
+      placeholder: e.g. 轴伊Joi (winter_glasses) / ja
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details / 具体说明
+      description: Describe the issue in your own words. Do not upload third-party copyrighted images.
+    validations:
+      required: true
