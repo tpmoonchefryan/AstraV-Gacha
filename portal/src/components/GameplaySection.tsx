@@ -22,9 +22,9 @@ export function GameplaySection({ copy }: GameplaySectionProps) {
       <div className="ap-container ap-section-stack">
         <div className="ap-section-head">
           <Text variant="caps">{copy.gameplay.eyebrow}</Text>
-          <h2 id="gameplay-heading" className="ap-section-title">
+          <h1 id="gameplay-heading" className="ap-section-title">
             {copy.gameplay.heading}
-          </h2>
+          </h1>
           <Text size="reading">{copy.gameplay.lead}</Text>
         </div>
 

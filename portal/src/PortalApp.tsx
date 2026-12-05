@@ -6,10 +6,12 @@ import {
   Icon,
   LinkButton,
   PublicSiteFooter,
+  SegmentedNav,
   ShellLocaleMenu,
   ShellThemeToggle,
   SkipLink,
   Text,
+  type NavItem,
   type PublicSiteFooterLink,
   type ShellThemeMode,
 } from "@tcrn/ui-react/approved";
@@ -20,12 +22,14 @@ import type {
   LocaleCode,
 } from "../../src/lib/content-types";
 import { GameplaySection } from "./components/GameplaySection";
-import { HeroShowcase } from "./components/HeroShowcase";
+import { HeroShowcase, type PortalPageId } from "./components/HeroShowcase";
+import { PixelZoomDialog, type RosterInspectRequest } from "./components/PixelZoomDialog";
 import { ProposalModal, type PortalRuntimeConfig } from "./components/ProposalModal";
 import { ProposalsSection } from "./components/ProposalsSection";
-import { RosterShowcase, type RosterInspectRequest } from "./components/RosterShowcase";
+import { RosterShowcase } from "./components/RosterShowcase";
 import {
   PORTAL_COPY,
+  resolveBrowserPortalLocale,
   resolvePortalLocale,
   toGameLocale,
   type PortalLocale,
@@ -47,8 +51,32 @@ const HERO_PARADE_IDS = [
   "vt-0055",
 ] as const;
 
+const PAGE_PATHS: Record<PortalPageId, string> = {
+  overview: "/",
+  gameplay: "/gameplay",
+  roster: "/roster",
+  proposals: "/proposals",
+};
+
+function resolvePageFromLocation(): PortalPageId {
+  if (typeof window === "undefined") return "overview";
+  const params = new URLSearchParams(window.location.search);
+  const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+  if (params.get("propose") === "1" || hash === "propose" || hash === "proposals") {
+    return "proposals";
+  }
+  if (hash === "gameplay") return "gameplay";
+  if (hash === "roster") return "roster";
+
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (pathname === "/gameplay") return "gameplay";
+  if (pathname === "/roster") return "roster";
+  if (pathname === "/proposals") return "proposals";
+  return "overview";
+}
+
 function readInitialLocale(): PortalLocale {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "zh-CN";
   const urlLang = new URLSearchParams(window.location.search).get("lang");
   if (urlLang) return resolvePortalLocale(urlLang);
   try {
@@ -58,7 +86,11 @@ function readInitialLocale(): PortalLocale {
   } catch {
     // ignore
   }
-  return resolvePortalLocale(navigator.language);
+  const browserLanguages =
+    Array.isArray(navigator.languages) && navigator.languages.length > 0
+      ? navigator.languages
+      : [navigator.language];
+  return resolveBrowserPortalLocale(browserLanguages);
 }
 
 function readInitialTheme(): "light" | "dark" {
@@ -82,6 +114,7 @@ function readInitialTheme(): "light" | "dark" {
 }
 
 export function PortalApp() {
+  const [activePage, setActivePage] = useState<PortalPageId>(resolvePageFromLocation);
   const [locale, setLocale] = useState<PortalLocale>(readInitialLocale);
   const [localeMenuOpen, setLocaleMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">(readInitialTheme);
@@ -115,25 +148,60 @@ export function PortalApp() {
   const copy = PORTAL_COPY[locale];
   const gameLocale = toGameLocale(locale);
 
+  const navigatePage = useCallback((nextPage: PortalPageId, options?: { openProposal?: boolean }) => {
+    setActivePage(nextPage);
+    if (options?.openProposal) {
+      setProposalModalOpen(true);
+    }
+    if (typeof window !== "undefined") {
+      try {
+        const url = new URL(window.location.href);
+        url.pathname = PAGE_PATHS[nextPage];
+        url.hash = "";
+        if (!options?.openProposal) {
+          url.searchParams.delete("propose");
+        }
+        const nextUrl = `${url.pathname}${url.search}`;
+        const currentUrl = `${window.location.pathname}${window.location.search}`;
+        if (nextUrl !== currentUrl) {
+          window.history.pushState({ page: nextPage }, "", nextUrl);
+        }
+      } catch {
+        // ignore
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, []);
+
   useEffect(() => {
-    document.documentElement.lang = locale;
-    document.title = copy.docTitle;
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      setActivePage(resolvePageFromLocation());
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const handleLocaleSelect = useCallback((next: string) => {
+    const resolved = resolvePortalLocale(next);
+    setLocale(resolved);
     try {
-      localStorage.setItem("astrav-portal.lang", locale);
+      localStorage.setItem("astrav-portal.lang", resolved);
     } catch {
       // ignore
     }
     try {
       const url = new URL(window.location.href);
-      if (locale === "en") {
-        url.searchParams.delete("lang");
-      } else {
-        url.searchParams.set("lang", locale);
-      }
-      window.history.replaceState(null, "", url.toString());
+      url.searchParams.set("lang", resolved);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
     } catch {
       // ignore
     }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = copy.docTitle;
   }, [locale, copy.docTitle]);
 
   useEffect(() => {
@@ -214,8 +282,16 @@ export function PortalApp() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("propose") === "1" || window.location.hash === "#propose") {
-      document.getElementById("proposals")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActivePage("proposals");
       setProposalModalOpen(true);
+      try {
+        const url = new URL(window.location.href);
+        url.pathname = PAGE_PATHS.proposals;
+        url.hash = "";
+        window.history.replaceState({ page: "proposals" }, "", `${url.pathname}${url.search}`);
+      } catch {
+        // ignore
+      }
     }
   }, []);
 
@@ -336,6 +412,16 @@ export function PortalApp() {
     [copy.footer],
   );
 
+  const navItems = useMemo<NavItem[]>(
+    () => [
+      { id: "overview", label: copy.nav.overview, selected: activePage === "overview" },
+      { id: "gameplay", label: copy.nav.gameplay, selected: activePage === "gameplay" },
+      { id: "roster", label: copy.nav.roster, selected: activePage === "roster" },
+      { id: "proposals", label: copy.nav.proposals, selected: activePage === "proposals" },
+    ],
+    [activePage, copy.nav],
+  );
+
   const handleThemeChange = (next: ShellThemeMode) => {
     setTheme(next === "dark" ? "dark" : "light");
   };
@@ -346,7 +432,14 @@ export function PortalApp() {
 
       <header className="ap-header">
         <div className="ap-container ap-header__inner">
-          <a href="#overview" className="ap-brand">
+          <a
+            href="/"
+            className="ap-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              navigatePage("overview");
+            }}
+          >
             <img
               src="/icons/brand-mark.svg"
               alt=""
@@ -362,20 +455,14 @@ export function PortalApp() {
             </span>
           </a>
 
-          <nav className="ap-nav" aria-label="Primary">
-            <LinkButton href="#overview" variant="quiet" size="sm">
-              {copy.nav.overview}
-            </LinkButton>
-            <LinkButton href="#gameplay" variant="quiet" size="sm">
-              {copy.nav.gameplay}
-            </LinkButton>
-            <LinkButton href="#roster" variant="quiet" size="sm">
-              {copy.nav.roster}
-            </LinkButton>
-            <LinkButton href="#proposals" variant="quiet" size="sm">
-              {copy.nav.proposals}
-            </LinkButton>
-          </nav>
+          <div className="ap-nav">
+            <SegmentedNav
+              items={navItems}
+              locale={locale}
+              label="Primary"
+              onSelect={(id) => navigatePage(id as PortalPageId)}
+            />
+          </div>
 
           <div className="ap-header__controls">
             <span className="ap-header__bug-wrap">
@@ -398,7 +485,7 @@ export function PortalApp() {
               locales={tcrnLocaleMetadata}
               open={localeMenuOpen}
               onOpenChange={setLocaleMenuOpen}
-              onLocaleChange={(next) => setLocale(resolvePortalLocale(next))}
+              onLocaleChange={handleLocaleSelect}
             />
 
             <ShellThemeToggle
@@ -424,42 +511,59 @@ export function PortalApp() {
         </div>
       </header>
 
-      <main id="main" className="ap-main">
-        <HeroShowcase
-          copy={copy}
-          locale={locale}
-          roleCount={indexManifest?.roleCount ?? 649}
-          outfitCount={indexManifest?.outfitCount ?? 1652}
-          paradeItems={paradeItems}
-          onInspectRole={(entry, detail) => setInspectRequest({ entry, detail })}
-          onOpenProposal={() => setProposalModalOpen(true)}
-        />
+      <div className="ap-mobile-nav-bar">
+        <div className="ap-container ap-mobile-nav-bar__inner">
+          <SegmentedNav
+            items={navItems}
+            locale={locale}
+            label="Primary"
+            onSelect={(id) => navigatePage(id as PortalPageId)}
+          />
+        </div>
+      </div>
 
-        <GameplaySection copy={copy} />
+      <main id="main" className="ap-main" data-active-page={activePage}>
+        {activePage === "overview" && (
+          <HeroShowcase
+            copy={copy}
+            locale={locale}
+            roleCount={indexManifest?.roleCount ?? 649}
+            outfitCount={indexManifest?.outfitCount ?? 1652}
+            paradeItems={paradeItems}
+            onInspectRole={(entry, detail) => setInspectRequest({ entry, detail })}
+            onNavigatePage={navigatePage}
+            onOpenProposal={() => navigatePage("proposals", { openProposal: true })}
+          />
+        )}
 
-        <RosterShowcase
-          copy={copy}
-          locale={locale}
-          indexManifest={indexManifest}
-          activeShard={activeShard}
-          onSelectShard={setActiveShard}
-          shardCache={shardCache}
-          loadingShard={loadingShard}
-          getOutfitName={getOutfitName}
-          inspectRequest={inspectRequest}
-          onInspectRole={setInspectRequest}
-          jumpToRoleId={jumpToRoleId}
-          onJumpConsumed={() => setJumpToRoleId(null)}
-        />
+        {activePage === "gameplay" && <GameplaySection copy={copy} />}
 
-        <ProposalsSection
-          copy={copy}
-          proposals={proposals}
-          loading={proposalsLoading}
-          error={proposalsError}
-          onRefresh={() => void loadProposals(true)}
-          onOpenProposalModal={() => setProposalModalOpen(true)}
-        />
+        {activePage === "roster" && (
+          <RosterShowcase
+            copy={copy}
+            locale={locale}
+            indexManifest={indexManifest}
+            activeShard={activeShard}
+            onSelectShard={setActiveShard}
+            shardCache={shardCache}
+            loadingShard={loadingShard}
+            getOutfitName={getOutfitName}
+            onInspectRole={setInspectRequest}
+            jumpToRoleId={jumpToRoleId}
+            onJumpConsumed={() => setJumpToRoleId(null)}
+          />
+        )}
+
+        {activePage === "proposals" && (
+          <ProposalsSection
+            copy={copy}
+            proposals={proposals}
+            loading={proposalsLoading}
+            error={proposalsError}
+            onRefresh={() => void loadProposals(true)}
+            onOpenProposalModal={() => setProposalModalOpen(true)}
+          />
+        )}
       </main>
 
       <PublicSiteFooter
@@ -491,6 +595,14 @@ export function PortalApp() {
         </LinkButton>
       </div>
 
+      <PixelZoomDialog
+        copy={copy}
+        locale={locale}
+        inspectRequest={inspectRequest}
+        onClose={() => setInspectRequest(null)}
+        getOutfitName={getOutfitName}
+      />
+
       <ProposalModal
         open={proposalModalOpen}
         copy={copy}
@@ -499,9 +611,27 @@ export function PortalApp() {
         config={runtimeConfig}
         rosterCandidates={rosterCandidates}
         proposals={proposals}
-        onClose={() => setProposalModalOpen(false)}
-        onCreated={(proposal) => setProposals((prev) => [proposal, ...prev])}
-        onJumpToRosterRole={(roleId) => setJumpToRoleId(roleId)}
+        onClose={() => {
+          setProposalModalOpen(false);
+          try {
+            const url = new URL(window.location.href);
+            if (url.searchParams.has("propose")) {
+              url.searchParams.delete("propose");
+              window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+            }
+          } catch {
+            // ignore
+          }
+        }}
+        onCreated={(proposal) => {
+          setProposals((prev) => [proposal, ...prev]);
+          navigatePage("proposals");
+        }}
+        onJumpToRosterRole={(roleId) => {
+          setProposalModalOpen(false);
+          setJumpToRoleId(roleId);
+          navigatePage("roster");
+        }}
       />
     </div>
   );

@@ -12,13 +12,45 @@ export const PORTAL_LOCALES: readonly { code: PortalLocale; nativeName: string }
 ];
 
 export function resolvePortalLocale(raw?: string | null): PortalLocale {
-  if (!raw) return "en";
-  const lower = raw.toLowerCase();
+  if (!raw) return "zh-CN";
+  const lower = raw.trim().toLowerCase();
   if (lower.startsWith("zh")) return "zh-CN";
+  if (lower.startsWith("en")) return "en";
   if (lower.startsWith("ja")) return "ja";
   if (lower.startsWith("ko")) return "ko";
   if (lower.startsWith("fr")) return "fr";
-  return "en";
+  return "zh-CN";
+}
+
+function matchSupportedPortalLocale(raw?: string | null): PortalLocale | null {
+  if (!raw) return null;
+  const lower = raw.trim().toLowerCase();
+  if (lower.startsWith("zh")) return "zh-CN";
+  if (lower.startsWith("en")) return "en";
+  if (lower.startsWith("ja")) return "ja";
+  if (lower.startsWith("ko")) return "ko";
+  if (lower.startsWith("fr")) return "fr";
+  return null;
+}
+
+/**
+ * Resolves the user's preferred browser language list against the 5 supported portal locales.
+ * Falls back to Simplified Chinese ("zh-CN") when no browser language is in the supported list.
+ */
+export function resolveBrowserPortalLocale(
+  languages?: readonly string[] | string | null,
+): PortalLocale {
+  const candidates =
+    typeof languages === "string"
+      ? [languages]
+      : Array.isArray(languages)
+        ? languages
+        : [];
+  for (const tag of candidates) {
+    const matched = matchSupportedPortalLocale(tag);
+    if (matched) return matched;
+  }
+  return "zh-CN";
 }
 
 /** Maps 5-language portal locale to the 4-language game content dictionary locale. */

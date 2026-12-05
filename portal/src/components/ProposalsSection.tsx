@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Badge,
   BrandIcon,
@@ -18,6 +18,8 @@ import type {
   ProposalStatus,
   ProposalSummary,
 } from "../lib/proposal-normalization";
+
+const PROPOSALS_PAGE_SIZE = 12;
 
 export interface ProposalsSectionProps {
   copy: PortalCopy;
@@ -52,6 +54,7 @@ export function ProposalsSection({
   onOpenProposalModal,
 }: ProposalsSectionProps) {
   const [statusFilter, setStatusFilter] = useState<"all" | ProposalStatus>("all");
+  const [page, setPage] = useState(1);
 
   const statusCounts = useMemo(() => {
     const counts: Record<"all" | ProposalStatus, number> = {
@@ -72,15 +75,30 @@ export function ProposalsSection({
     return proposals.filter((p) => p.status === statusFilter);
   }, [proposals, statusFilter]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(visibleProposals.length / PROPOSALS_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageProposals = useMemo(() => {
+    const start = (safePage - 1) * PROPOSALS_PAGE_SIZE;
+    return visibleProposals.slice(start, start + PROPOSALS_PAGE_SIZE);
+  }, [visibleProposals, safePage]);
+
+  const pageLabel = copy.roster.pageStatus
+    .replace("{page}", String(safePage))
+    .replace("{totalPages}", String(totalPages));
+
   return (
     <section id="proposals" className="ap-section" aria-labelledby="proposals-heading">
       <div className="ap-container ap-section-stack">
         <div className="ap-section-head ap-section-head--split">
           <div className="ap-section-head__copy">
             <Text variant="caps">{copy.proposals.eyebrow}</Text>
-            <h2 id="proposals-heading" className="ap-section-title">
+            <h1 id="proposals-heading" className="ap-section-title">
               {copy.proposals.heading}
-            </h2>
+            </h1>
             <Text size="reading">{copy.proposals.lead}</Text>
           </div>
           <div className="ap-action-row">
@@ -120,12 +138,17 @@ export function ProposalsSection({
         </div>
 
         {loading && proposals.length === 0 ? (
-          <EmptyState title={copy.proposals.loading} />
+          <EmptyState title={copy.proposals.heading} description={copy.proposals.loading} />
         ) : error && proposals.length === 0 ? (
-          <EmptyState tone="warning" title={copy.proposals.errorLoad} />
-        ) : visibleProposals.length === 0 ? (
           <EmptyState
-            title={copy.proposals.empty}
+            tone="warning"
+            title={copy.proposals.heading}
+            description={copy.proposals.errorLoad}
+          />
+        ) : pageProposals.length === 0 ? (
+          <EmptyState
+            title={copy.proposals.heading}
+            description={copy.proposals.empty}
             action={
               <Button type="button" variant="primary" size="md" onClick={onOpenProposalModal}>
                 <Icon name="plus" size="sm" decorative />
@@ -135,12 +158,12 @@ export function ProposalsSection({
           />
         ) : (
           <div className="ap-proposal-grid">
-            {visibleProposals.map((item) => (
+            {pageProposals.map((item) => (
               <Card key={item.issueNumber} tone="raised" className="ap-proposal-card">
                 <div className="ap-proposal-card__head">
                   <div className="ap-proposal-card__title-block">
                     <div className="ap-proposal-card__title-row">
-                      <Heading level={3} visualLevel={4}>
+                      <Heading level={2} visualLevel={4}>
                         {item.name}
                       </Heading>
                       <Badge tone={STATUS_TONE[item.status]}>
@@ -223,6 +246,40 @@ export function ProposalsSection({
               </Card>
             ))}
           </div>
+        )}
+
+        {totalPages > 1 && (
+          <nav className="ap-pagination" aria-label={pageLabel}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={safePage <= 1}
+              onClick={() => {
+                setPage((p) => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <Icon name="chevron-left" size="sm" decorative />
+              {copy.roster.prevPage}
+            </Button>
+            <Text size="meta" tone="strong" className="ap-mono">
+              {pageLabel}
+            </Text>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={safePage >= totalPages}
+              onClick={() => {
+                setPage((p) => Math.min(totalPages, p + 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              {copy.roster.nextPage}
+              <Icon name="chevron-right" size="sm" decorative />
+            </Button>
+          </nav>
         )}
       </div>
     </section>

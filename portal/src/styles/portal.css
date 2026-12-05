@@ -129,17 +129,20 @@ body {
   flex-shrink: 0;
 }
 
+.ap-mobile-nav-bar {
+  display: none;
+}
+
 /* ============================================================================
    SECTIONS & EDITORIAL TYPOGRAPHY ROLES (100% DS tokens)
    ============================================================================ */
 
 .ap-section {
-  padding-block: calc(var(--tcrn-space-4) * 3);
+  padding-block: calc(var(--tcrn-space-4) * 2) calc(var(--tcrn-space-4) * 3);
 }
 
 .ap-hero-section {
   padding-block: calc(var(--tcrn-space-4) * 2) calc(var(--tcrn-space-4) * 3);
-  border-block-end: 1px solid var(--tcrn-color-line);
 }
 
 .ap-section--band {
@@ -151,6 +154,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: calc(var(--tcrn-space-4) + var(--tcrn-space-2));
+  min-inline-size: 0;
 }
 
 .ap-section-head {
@@ -216,14 +220,14 @@ body {
 }
 
 /* ============================================================================
-   HERO GRID & PIXEL PARADE STAGE
+   HERO GRID (EQUAL-SIZE TWIN DS SURFACES) & PAGE ENTRY DIRECTORY
    ============================================================================ */
 
 .ap-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(var(--tcrn-space-4) + var(--tcrn-space-2));
-  align-items: center;
+  align-items: stretch;
 }
 
 .ap-hero-surface {
@@ -232,7 +236,15 @@ body {
   border-radius: var(--tcrn-radius-paper);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: var(--tcrn-space-4);
+  block-size: 100%;
+}
+
+.ap-hero-surface__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-3h);
 }
 
 .ap-eyebrow-row {
@@ -254,14 +266,49 @@ body {
   gap: var(--tcrn-space-2);
 }
 
-.ap-hero-stage-col {
+.ap-stage-header {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--tcrn-space-2);
 }
 
-.ap-hero-disclaimer {
-  text-align: center;
+.ap-stage-viewport {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--tcrn-space-4);
+  border-radius: var(--tcrn-radius-panel);
+  border: 1px solid var(--tcrn-stage-line);
+  background: var(--tcrn-stage-bg);
+  color: var(--tcrn-stage-ink);
+}
+
+.ap-stage-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-1);
+}
+
+.ap-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tcrn-space-4);
+}
+
+.ap-directory-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--tcrn-space-3);
+}
+
+.ap-directory-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tcrn-space-1h);
 }
 
 .ap-parade-grid {
@@ -633,7 +680,7 @@ body {
 
 .ap-proposal-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: var(--tcrn-space-3);
 }
 
@@ -793,7 +840,8 @@ body {
    ============================================================================ */
 
 @media (max-width: 980px) {
-  .ap-hero-grid {
+  .ap-hero-grid,
+  .ap-directory-grid {
     grid-template-columns: 1fr;
   }
 
@@ -808,6 +856,18 @@ body {
 
   .ap-nav {
     display: none;
+  }
+
+  .ap-mobile-nav-bar {
+    display: block;
+    background: var(--tcrn-color-panel);
+    border-block-end: 1px solid var(--tcrn-color-line);
+    padding-block: var(--tcrn-space-2);
+  }
+
+  .ap-mobile-nav-bar__inner {
+    overflow-x: auto;
+    max-inline-size: 100%;
   }
 }
 

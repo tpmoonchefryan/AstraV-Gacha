@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Card,
-  Dialog,
   EmptyState,
   FilterChip,
   Heading,
@@ -21,7 +20,6 @@ import type {
   FactionShardPack,
   FactionWalletId,
   RoleDetailEntry,
-  RoleIndexEntry,
 } from "../../../src/lib/content-types";
 import type { PortalCopy, PortalLocale } from "../i18n/portal-copy";
 import {
@@ -32,14 +30,9 @@ import {
   walletToShard,
 } from "../lib/role-display";
 import { PixelSprite } from "./PixelSprite";
+import type { RosterInspectRequest } from "./PixelZoomDialog";
 
 const PAGE_SIZE = 24;
-
-export interface RosterInspectRequest {
-  entry: RoleIndexEntry;
-  detail: RoleDetailEntry;
-  initialOutfitId?: string;
-}
 
 export interface RosterShowcaseProps {
   copy: PortalCopy;
@@ -50,7 +43,6 @@ export interface RosterShowcaseProps {
   shardCache: Partial<Record<FactionShardId, FactionShardPack>>;
   loadingShard: FactionShardId | null;
   getOutfitName: (roleNum: number, outfitId: string, fallback: string) => string;
-  inspectRequest: RosterInspectRequest | null;
   onInspectRole: (req: RosterInspectRequest | null) => void;
   jumpToRoleId: string | null;
   onJumpConsumed: () => void;
@@ -65,7 +57,6 @@ export function RosterShowcase({
   shardCache,
   loadingShard,
   getOutfitName,
-  inspectRequest,
   onInspectRole,
   jumpToRoleId,
   onJumpConsumed,
@@ -76,9 +67,6 @@ export function RosterShowcase({
   const [streamerMode, setStreamerMode] = useState(false);
   const [page, setPage] = useState(1);
   const [highlightedRoleId, setHighlightedRoleId] = useState<string | null>(null);
-
-  const [zoomOutfitId, setZoomOutfitId] = useState<string>("orig");
-  const [zoomPoseId, setZoomPoseId] = useState<number>(0);
 
   const activeWallet: FactionWalletId = useMemo(
     () => FACTION_TABS.find((t) => t.shard === activeShard)?.wallet ?? "NIJISANJI",
@@ -174,12 +162,6 @@ export function RosterShowcase({
     onJumpConsumed();
   }, [jumpToRoleId, indexManifest, activeShard, onSelectShard, locale, onJumpConsumed]);
 
-  useEffect(() => {
-    if (!inspectRequest) return;
-    setZoomOutfitId(inspectRequest.initialOutfitId ?? inspectRequest.detail.dna.outfits[0]?.id ?? "orig");
-    setZoomPoseId(0);
-  }, [inspectRequest]);
-
   const filteredRoles = useMemo(() => {
     return factionRoles.filter((role) => {
       if (streamerMode && role.isSensitive) return false;
@@ -211,9 +193,9 @@ export function RosterShowcase({
       <div className="ap-container ap-section-stack">
         <div className="ap-section-head">
           <Text variant="caps">{copy.roster.eyebrow}</Text>
-          <h2 id="roster-heading" className="ap-section-title">
+          <h1 id="roster-heading" className="ap-section-title">
             {copy.roster.heading}
-          </h2>
+          </h1>
           <Text size="reading">{copy.roster.lead}</Text>
           <Text size="meta" tone="strong">
             {copy.roster.orderNote}
@@ -291,9 +273,9 @@ export function RosterShowcase({
             </Card>
 
             {isShardLoading ? (
-              <EmptyState title={copy.roster.loadingShard} />
+              <EmptyState title={copy.roster.heading} description={copy.roster.loadingShard} />
             ) : pageRoles.length === 0 ? (
-              <EmptyState title={copy.roster.emptyResult} />
+              <EmptyState title={copy.roster.heading} description={copy.roster.emptyResult} />
             ) : (
               <div className="ap-roster-grid">
                 {pageRoles.map((role, cardIdx) => {
@@ -416,97 +398,6 @@ export function RosterShowcase({
         </Tabs>
         </div>
       </div>
-
-      {/* DS Stage Dialog for Pixel Zoom Inspector */}
-      <Dialog
-        open={Boolean(inspectRequest)}
-        onOpenChange={(open) => {
-          if (!open) onInspectRole(null);
-        }}
-        surface="stage"
-        size="md"
-        title={
-          inspectRequest
-            ? formatRoleDisplayName(inspectRequest.entry.names, locale)
-            : copy.roster.zoomTitle
-        }
-        subtitle={
-          inspectRequest
-            ? [
-                `${copy.roster.zoomTitle} · #${String(inspectRequest.entry.roleNum).padStart(3, "0")}`,
-                formatRoleSecondaryName(inspectRequest.entry.names, locale),
-              ]
-                .filter(Boolean)
-                .join(" · ")
-            : undefined
-        }
-        closeLabel={copy.roster.close}
-      >
-        {inspectRequest && (
-          <div className="ap-zoom-body" data-testid="portal-zoom-dialog">
-            <div className="ap-zoom-stage">
-              <PixelSprite
-                role={inspectRequest.detail.dna}
-                outfitId={zoomOutfitId}
-                poseId={zoomPoseId}
-                size={216}
-                eager
-                label={formatRoleDisplayName(inspectRequest.entry.names, locale)}
-              />
-            </div>
-
-            {inspectRequest.entry.isSensitive && (
-              <InlineAlert tone="warning">{copy.roster.streamerHiddenNote}</InlineAlert>
-            )}
-
-            <div className="ap-zoom-group">
-              <Text size="caption">{copy.roster.poseLabel}</Text>
-              <div className="ap-chip-row">
-                {copy.roster.poses.map((pose) => (
-                  <FilterChip
-                    key={pose.id}
-                    variant="subtle"
-                    selected={zoomPoseId === pose.id}
-                    onClick={() => setZoomPoseId(pose.id)}
-                  >
-                    {pose.label}
-                  </FilterChip>
-                ))}
-              </div>
-            </div>
-
-            <div className="ap-zoom-group">
-              <Text size="caption">
-                {inspectRequest.detail.dna.outfits.length} {copy.roster.outfitsUnit}
-              </Text>
-              <div className="ap-zoom-outfits">
-                {inspectRequest.detail.dna.outfits.map((outfit, idx) => {
-                  const label = getOutfitName(inspectRequest.entry.roleNum, outfit.id, outfit.name);
-                  const active = outfit.id === zoomOutfitId;
-                  return (
-                    <button
-                      key={outfit.id}
-                      type="button"
-                      className={`ap-outfit-cell ap-outfit-cell--stage ${active ? "is-active" : ""}`}
-                      onClick={() => setZoomOutfitId(outfit.id)}
-                    >
-                      <span className="ap-outfit-cell__order ap-mono">{idx + 1}</span>
-                      <PixelSprite
-                        role={inspectRequest.detail.dna}
-                        outfitId={outfit.id}
-                        poseId={0}
-                        size={56}
-                        eager
-                      />
-                      <span className="ap-outfit-cell__label">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-      </Dialog>
     </section>
   );
 }
