@@ -285,14 +285,16 @@ describe("portal worker API", () => {
     expect(kv.store.get("rl:prop:203.0.113.10")).toBe("1");
   });
 
-  it("passes non-API requests through to ASSETS", async () => {
+  it("passes non-API requests including sitemap, robots, and page routes through to ASSETS", async () => {
     const env: PortalWorkerEnv = { ASSETS: createMockAssets() };
-    const res = await handlePortalRequest(
-      new Request("https://index.vgacha.tcrn-platform.com/"),
-      env,
-      createMockCtx(),
-    );
-    expect(res.status).toBe(200);
-    expect(await res.text()).toBe("STATIC OK");
+    for (const pathname of ["/", "/roster", "/gameplay", "/proposals", "/sitemap.xml", "/robots.txt"]) {
+      const res = await handlePortalRequest(
+        new Request(`https://index.vgacha.tcrn-platform.com${pathname}`),
+        env,
+        createMockCtx(),
+      );
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe("STATIC OK");
+    }
   });
 });

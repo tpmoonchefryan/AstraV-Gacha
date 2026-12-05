@@ -207,8 +207,19 @@ export function PortalApp() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = copy.docTitle;
-  }, [locale, copy.docTitle]);
+    const pageTitle =
+      activePage === "overview"
+        ? copy.docTitle
+        : `${copy.nav[activePage]} — ${copy.docTitle}`;
+    document.title = pageTitle;
+    const canonicalUrl = new URL(
+      PAGE_PATHS[activePage],
+      "https://index.vgacha.tcrn-platform.com",
+    ).toString();
+    document
+      .querySelector<HTMLLinkElement>('link[rel="canonical"]')
+      ?.setAttribute("href", canonicalUrl);
+  }, [locale, copy.docTitle, copy.nav, activePage]);
 
   useEffect(() => {
     if (indexManifest) {
