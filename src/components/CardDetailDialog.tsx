@@ -7,6 +7,8 @@ import { resolveCardCopy } from "../render/card-copy";
 import {
   Button,
   Dialog,
+  Icon,
+  LinkButton,
   type TcrnGyroController,
 } from "@tcrn/ui-react/approved";
 import type { FrozenCardRecord } from "../engine";
@@ -160,19 +162,17 @@ export function CardDetailDialog({
                   </Button>
                 )}
                 {channelUrl && (
-                  <a
+                  <LinkButton
                     href={channelUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="av-stage-link-btn"
+                    variant="secondary"
+                    size="md"
                     data-testid="go-to-channel-link"
                   >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polygon points="6 4 20 12 6 20 6 4" />
-                    </svg>
-                    <span>{dict.collection.goToChannelBtn}</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
+                    {dict.collection.goToChannelBtn}
+                    <Icon name="external-link" size="sm" decorative />
+                  </LinkButton>
                 )}
               </div>
             )}

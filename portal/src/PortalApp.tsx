@@ -1,4 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { tcrnLocaleMetadata } from "@tcrn/ui-copy-state";
+import {
+  Badge,
+  BrandIcon,
+  Icon,
+  LinkButton,
+  PublicSiteFooter,
+  ShellLocaleMenu,
+  ShellThemeToggle,
+  SkipLink,
+  Text,
+  type PublicSiteFooterLink,
+  type ShellThemeMode,
+} from "@tcrn/ui-react/approved";
 import type {
   ContentIndexManifest,
   FactionShardId,
@@ -12,7 +26,6 @@ import { ProposalsSection } from "./components/ProposalsSection";
 import { RosterShowcase, type RosterInspectRequest } from "./components/RosterShowcase";
 import {
   PORTAL_COPY,
-  PORTAL_LOCALES,
   resolvePortalLocale,
   toGameLocale,
   type PortalLocale,
@@ -39,7 +52,8 @@ function readInitialLocale(): PortalLocale {
   const urlLang = new URLSearchParams(window.location.search).get("lang");
   if (urlLang) return resolvePortalLocale(urlLang);
   try {
-    const saved = localStorage.getItem("astrav-portal.lang");
+    const saved =
+      localStorage.getItem("astrav-portal.lang") || localStorage.getItem("tcrn-locale");
     if (saved) return resolvePortalLocale(saved);
   } catch {
     // ignore
@@ -69,6 +83,7 @@ function readInitialTheme(): "light" | "dark" {
 
 export function PortalApp() {
   const [locale, setLocale] = useState<PortalLocale>(readInitialLocale);
+  const [localeMenuOpen, setLocaleMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">(readInitialTheme);
 
   const [indexManifest, setIndexManifest] = useState<ContentIndexManifest | null>(null);
@@ -100,7 +115,6 @@ export function PortalApp() {
   const copy = PORTAL_COPY[locale];
   const gameLocale = toGameLocale(locale);
 
-  // Sync <html lang>, <title>, and URL ?lang=
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = copy.docTitle;
@@ -122,7 +136,6 @@ export function PortalApp() {
     }
   }, [locale, copy.docTitle]);
 
-  // Sync light/dark theme with @tcrn/ui-tokens
   useEffect(() => {
     document.documentElement.dataset.tcrnTheme = theme;
     try {
@@ -132,7 +145,6 @@ export function PortalApp() {
     }
   }, [theme]);
 
-  // Load content index manifest once
   useEffect(() => {
     let cancelled = false;
     fetch("/content/index.json")
@@ -149,7 +161,6 @@ export function PortalApp() {
     };
   }, []);
 
-  // Load active faction shard + its localized outfit names on demand
   useEffect(() => {
     if (!indexManifest) return;
     let cancelled = false;
@@ -199,7 +210,6 @@ export function PortalApp() {
     };
   }, [indexManifest, activeShard, shardCache, gameLocale]);
 
-  // Deep-link support: ?propose=1 or #propose scrolls to #proposals and opens modal cleanly
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -209,7 +219,6 @@ export function PortalApp() {
     }
   }, []);
 
-  // Load Worker runtime config (/api/config)
   useEffect(() => {
     let cancelled = false;
     fetch("/api/config")
@@ -233,7 +242,6 @@ export function PortalApp() {
     };
   }, []);
 
-  // Load community proposals (/api/proposals with public GitHub API fallback for static previews)
   const loadProposals = useCallback(async (refresh = false) => {
     setProposalsLoading(true);
     setProposalsError(false);
@@ -247,7 +255,6 @@ export function PortalApp() {
         return;
       }
 
-      // Fallback when running under local static vite preview without Worker API
       const ghRes = await fetch(
         "https://api.github.com/repos/tpmoonchefryan/AstraV-Gacha/issues?labels=vtuber-proposal&state=all&per_page=100&sort=created&direction=desc",
         { headers: { Accept: "application/vnd.github+json" } },
@@ -275,7 +282,6 @@ export function PortalApp() {
     void loadProposals(false);
   }, [loadProposals]);
 
-  // Outfit localization lookup
   const getOutfitName = useCallback(
     (roleNum: number, outfitId: string, fallback: string): string => {
       if (gameLocale === "zh") return fallback;
@@ -285,7 +291,6 @@ export function PortalApp() {
     [gameLocale, outfitLocTable],
   );
 
-  // Hero pixel parade items from loaded nijisanji shard
   const paradeItems = useMemo(() => {
     const pack = shardCache.nijisanji;
     if (!indexManifest || !pack) return [];
@@ -295,10 +300,9 @@ export function PortalApp() {
       const entry = roleMap.get(id);
       const detail = detailMap.get(id);
       return entry && detail ? { entry, detail } : null;
-    }).filter((x): x is { entry: NonNullable<typeof x>["entry"]; detail: NonNullable<typeof x>["detail"] } => Boolean(x));
+    }).filter((x): x is NonNullable<typeof x> => Boolean(x));
   }, [indexManifest, shardCache.nijisanji]);
 
-  // Deduplication candidates from all 649 included roles
   const rosterCandidates = useMemo<RosterMatchCandidate[]>(() => {
     if (!indexManifest) return [];
     return indexManifest.roles.map((r) => ({
@@ -309,105 +313,118 @@ export function PortalApp() {
     }));
   }, [indexManifest]);
 
+  const footerLinks = useMemo<PublicSiteFooterLink[]>(
+    () => [
+      { id: "platform", label: copy.footer.portalLink, href: PORTAL_LINKS.brand, external: true },
+      { id: "game", label: copy.footer.gameLink, href: PORTAL_LINKS.game, external: true },
+      {
+        id: "github",
+        label: copy.footer.githubLink,
+        href: PORTAL_LINKS.github,
+        external: true,
+        icon: <BrandIcon name="github" size="sm" decorative />,
+      },
+      {
+        id: "issues",
+        label: copy.footer.reportBugLink,
+        href: PORTAL_LINKS.githubNewIssue,
+        external: true,
+      },
+      { id: "license", label: copy.footer.licenseLink, href: PORTAL_LINKS.githubLicense, external: true },
+      { id: "privacy", label: copy.footer.privacyLink, href: PORTAL_LINKS.githubPrivacy, external: true },
+    ],
+    [copy.footer],
+  );
+
+  const handleThemeChange = (next: ShellThemeMode) => {
+    setTheme(next === "dark" ? "dark" : "light");
+  };
+
   return (
-    <div className="ap-shell">
-      {/* Sticky Game-Style Masthead */}
+    <div className="ap-shell" data-tcrn-theme={theme} lang={locale}>
+      <SkipLink href="#main">{copy.nav.overview}</SkipLink>
+
       <header className="ap-header">
         <div className="ap-container ap-header__inner">
           <a href="#overview" className="ap-brand">
             <img
               src="/icons/brand-mark.svg"
               alt=""
-              width={32}
-              height={32}
+              width={30}
+              height={30}
               className="ap-brand__mark"
             />
-            <span className="ap-brand__text">
-              <span className="ap-brand__title">AstraV Gacha</span>
-              <span className="ap-brand__sub ap-mono">INDEX</span>
+            <span className="ap-brand__title">AstraV Gacha</span>
+            <span className="ap-brand__badge">
+              <Badge tone="accent" className="ap-mono">
+                INDEX
+              </Badge>
             </span>
           </a>
 
           <nav className="ap-nav" aria-label="Primary">
-            <a href="#overview">{copy.nav.overview}</a>
-            <a href="#gameplay">{copy.nav.gameplay}</a>
-            <a href="#roster">{copy.nav.roster}</a>
-            <a href="#proposals">{copy.nav.proposals}</a>
+            <LinkButton href="#overview" variant="quiet" size="sm">
+              {copy.nav.overview}
+            </LinkButton>
+            <LinkButton href="#gameplay" variant="quiet" size="sm">
+              {copy.nav.gameplay}
+            </LinkButton>
+            <LinkButton href="#roster" variant="quiet" size="sm">
+              {copy.nav.roster}
+            </LinkButton>
+            <LinkButton href="#proposals" variant="quiet" size="sm">
+              {copy.nav.proposals}
+            </LinkButton>
           </nav>
 
           <div className="ap-header__controls">
-            {/* GitHub Bug / Issue Report Quick Shortcut Icon */}
-            <a
-              href={PORTAL_LINKS.githubNewIssue}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ap-icon-btn ap-icon-btn--bug"
-              title={copy.nav.reportBugTooltip}
-              aria-label={copy.nav.reportBugTooltip}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M8 2l1.88 1.88" />
-                <path d="M14.12 3.88L16 2" />
-                <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
-                <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
-                <path d="M12 20v-9" />
-                <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
-                <path d="M6 13H2" />
-                <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
-                <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
-                <path d="M22 13h-4" />
-                <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
-              </svg>
-              <span className="ap-icon-btn__label">{copy.nav.reportBug}</span>
-            </a>
-
-            <label className="ap-lang-select">
-              <span className="ap-sr-only">{copy.nav.languageLabel}</span>
-              <select
-                aria-label={copy.nav.languageLabel}
-                value={locale}
-                onChange={(e) => setLocale(e.target.value as PortalLocale)}
+            <span className="ap-header__bug-wrap">
+              <LinkButton
+                href={PORTAL_LINKS.githubNewIssue}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
+                size="sm"
+                title={copy.nav.reportBugTooltip}
+                aria-label={copy.nav.reportBugTooltip}
               >
-                {PORTAL_LOCALES.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.nativeName}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <Icon name="alert-triangle" size="sm" decorative />
+                <span>{copy.nav.reportBug}</span>
+              </LinkButton>
+            </span>
 
-            <button
-              type="button"
-              className="ap-icon-btn"
-              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-              title={theme === "dark" ? copy.nav.themeLight : copy.nav.themeDark}
-              aria-label={theme === "dark" ? copy.nav.themeLight : copy.nav.themeDark}
-            >
-              {theme === "dark" ? (
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4.2" />
-                  <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
-                </svg>
-              )}
-            </button>
+            <ShellLocaleMenu
+              currentLocale={locale}
+              locales={tcrnLocaleMetadata}
+              open={localeMenuOpen}
+              onOpenChange={setLocaleMenuOpen}
+              onLocaleChange={(next) => setLocale(resolvePortalLocale(next))}
+            />
 
-            <a
-              href={PORTAL_LINKS.game}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ap-btn ap-btn--primary ap-btn--sm ap-header__cta"
-            >
-              {copy.nav.playNow} ↗
-            </a>
+            <ShellThemeToggle
+              currentTheme={theme}
+              onThemeChange={handleThemeChange}
+              locale={locale}
+              variant="quiet"
+            />
+
+            <span className="ap-header__cta-wrap">
+              <LinkButton
+                href={PORTAL_LINKS.game}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="primary"
+                size="sm"
+              >
+                {copy.nav.playNow}
+                <Icon name="external-link" size="sm" decorative />
+              </LinkButton>
+            </span>
           </div>
         </div>
       </header>
 
-      <main className="ap-main">
+      <main id="main" className="ap-main">
         <HeroShowcase
           copy={copy}
           locale={locale}
@@ -445,60 +462,34 @@ export function PortalApp() {
         />
       </main>
 
-      <footer className="ap-footer">
-        <div className="ap-container ap-footer__inner">
-          <div className="ap-footer__brand">
-            <img src="/icons/brand-mark.svg" alt="" width={24} height={24} className="ap-brand__mark" />
+      <PublicSiteFooter
+        copyright={
+          <span className="ap-footer-brand">
+            <img src="/icons/brand-mark.svg" alt="" width={20} height={20} className="ap-brand__mark" />
             <span>AstraV Gacha</span>
-          </div>
-          <p className="ap-footer__notice">{copy.footer.fanNotice}</p>
-          <div className="ap-footer__links">
-            <a href={PORTAL_LINKS.brand} target="_blank" rel="noopener noreferrer">
-              {copy.footer.portalLink}
-            </a>
-            <a href={PORTAL_LINKS.game} target="_blank" rel="noopener noreferrer">
-              {copy.footer.gameLink}
-            </a>
-            <a href={PORTAL_LINKS.github} target="_blank" rel="noopener noreferrer">
-              {copy.footer.githubLink}
-            </a>
-            <a href={PORTAL_LINKS.githubNewIssue} target="_blank" rel="noopener noreferrer">
-              {copy.footer.reportBugLink}
-            </a>
-            <a href={PORTAL_LINKS.githubLicense} target="_blank" rel="noopener noreferrer">
-              {copy.footer.licenseLink}
-            </a>
-            <a href={PORTAL_LINKS.githubPrivacy} target="_blank" rel="noopener noreferrer">
-              {copy.footer.privacyLink}
-            </a>
-          </div>
-        </div>
-      </footer>
-
-      {/* Floating Bottom-Right GitHub Bug / Issue Quick-Report Shortcut */}
-      <a
-        href={PORTAL_LINKS.githubNewIssue}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="ap-bug-fab"
-        title={copy.nav.reportBugTooltip}
-        aria-label={copy.nav.reportBugTooltip}
+          </span>
+        }
+        links={footerLinks}
       >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M8 2l1.88 1.88" />
-          <path d="M14.12 3.88L16 2" />
-          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
-          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
-          <path d="M12 20v-9" />
-          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
-          <path d="M6 13H2" />
-          <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
-          <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
-          <path d="M22 13h-4" />
-          <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
-        </svg>
-        <span>{copy.nav.reportBug}</span>
-      </a>
+        <Text size="caption">{copy.footer.fanNotice}</Text>
+      </PublicSiteFooter>
+
+      {/* Floating GitHub Bug / Issue Report Quick Shortcut using DS LinkButton */}
+      <div className="ap-bug-fab">
+        <LinkButton
+          href={PORTAL_LINKS.githubNewIssue}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="secondary"
+          size="md"
+          title={copy.nav.reportBugTooltip}
+          aria-label={copy.nav.reportBugTooltip}
+        >
+          <BrandIcon name="github" size="sm" decorative />
+          <Icon name="alert-triangle" size="sm" decorative />
+          <span className="ap-bug-fab__label">{copy.nav.reportBug}</span>
+        </LinkButton>
+      </div>
 
       <ProposalModal
         open={proposalModalOpen}

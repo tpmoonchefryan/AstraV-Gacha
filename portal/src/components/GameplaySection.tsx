@@ -1,3 +1,4 @@
+import { Badge, Card, Divider, Heading, Text } from "@tcrn/ui-react/approved";
 import drawStudioImg from "../../../screenshots/draw-studio.png";
 import cardRevealImg from "../../../screenshots/card-reveal.png";
 import collectionImg from "../../../screenshots/collection.png";
@@ -18,33 +19,43 @@ export interface GameplaySectionProps {
 export function GameplaySection({ copy }: GameplaySectionProps) {
   return (
     <section id="gameplay" className="ap-section" aria-labelledby="gameplay-heading">
-      <div className="ap-container">
+      <div className="ap-container ap-section-stack">
         <div className="ap-section-head">
-          <span className="ap-eyebrow">{copy.gameplay.eyebrow}</span>
+          <Text variant="caps">{copy.gameplay.eyebrow}</Text>
           <h2 id="gameplay-heading" className="ap-section-title">
             {copy.gameplay.heading}
           </h2>
-          <p className="ap-section-lead">{copy.gameplay.lead}</p>
+          <Text size="reading">{copy.gameplay.lead}</Text>
         </div>
 
-        <ol className="ap-steps-grid">
+        <div className="ap-steps-grid">
           {copy.gameplay.steps.map((step) => (
-            <li key={step.num} className="ap-step-card">
-              <span className="ap-step-card__num ap-mono">{step.num}</span>
-              <h3 className="ap-step-card__title">{step.title}</h3>
-              <p className="ap-step-card__desc">{step.desc}</p>
-            </li>
+            <Card key={step.num} tone="raised" className="ap-step-card">
+              <div>
+                <Badge tone="accent" className="ap-mono">
+                  {step.num}
+                </Badge>
+              </div>
+              <Heading level={3} visualLevel={4}>
+                {step.title}
+              </Heading>
+              <Text size="body">{step.desc}</Text>
+            </Card>
           ))}
-        </ol>
+        </div>
 
-        <div className="ap-subsection-head">
-          <h3 className="ap-subsection-title">{copy.gameplay.modulesHeading}</h3>
-          <p className="ap-subsection-lead">{copy.gameplay.modulesLead}</p>
+        <Divider />
+
+        <div className="ap-section-head">
+          <Heading level={3} visualLevel={3}>
+            {copy.gameplay.modulesHeading}
+          </Heading>
+          <Text size="reading">{copy.gameplay.modulesLead}</Text>
         </div>
 
         <div className="ap-modules-grid">
           {copy.gameplay.modules.map((mod) => (
-            <article key={mod.id} className="ap-module-card">
+            <Card key={mod.id} tone="raised" className="ap-module-card">
               <div className="ap-module-card__frame">
                 <img
                   src={MODULE_IMAGES[mod.imgKey]}
@@ -56,20 +67,26 @@ export function GameplaySection({ copy }: GameplaySectionProps) {
                 />
               </div>
               <div className="ap-module-card__body">
-                <span className="ap-badge ap-badge--accent">{mod.tag}</span>
-                <h4 className="ap-module-card__title">{mod.title}</h4>
-                <p className="ap-module-card__desc">{mod.desc}</p>
+                <div>
+                  <Badge tone="accent">{mod.tag}</Badge>
+                </div>
+                <Heading level={4} visualLevel={4}>
+                  {mod.title}
+                </Heading>
+                <Text size="body">{mod.desc}</Text>
               </div>
-            </article>
+            </Card>
           ))}
         </div>
 
         <div className="ap-highlights-grid">
           {copy.gameplay.highlights.map((item) => (
-            <div key={item.title} className="ap-highlight-card">
-              <h4 className="ap-highlight-card__title">{item.title}</h4>
-              <p className="ap-highlight-card__desc">{item.desc}</p>
-            </div>
+            <Card key={item.title} tone="quiet" className="ap-highlight-card">
+              <Heading level={4} visualLevel={4}>
+                {item.title}
+              </Heading>
+              <Text size="meta">{item.desc}</Text>
+            </Card>
           ))}
         </div>
       </div>

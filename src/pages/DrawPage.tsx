@@ -10,8 +10,10 @@ import {
   Button,
   CollectibleStage,
   Dialog,
+  Icon,
   IconButton,
   InlineAlert,
+  LinkButton,
   RarityBadge,
   Text,
   Toast,
@@ -1043,19 +1045,17 @@ export function DrawPage({ onNavigate, onRevealChange }: DrawPageProps) {
                       {dict.drawStudio.shareGift}
                     </Button>
                     {singleChannelUrl && (
-                      <a
+                      <LinkButton
                         href={singleChannelUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="av-stage-link-btn av-stage-link-btn--sm"
+                        variant="secondary"
+                        size="sm"
                         data-testid="go-to-channel-link"
                       >
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polygon points="6 4 20 12 6 20 6 4" />
-                        </svg>
-                        <span>{dict.collection.goToChannelBtn}</span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
+                        {dict.collection.goToChannelBtn}
+                        <Icon name="external-link" size="sm" decorative />
+                      </LinkButton>
                     )}
                   </div>
                 </div>
@@ -1190,19 +1190,17 @@ export function DrawPage({ onNavigate, onRevealChange }: DrawPageProps) {
                 />
                 {batchTopChannelUrl && (
                   <div className="av-batch-channel-bar">
-                    <a
+                    <LinkButton
                       href={batchTopChannelUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="av-stage-link-btn av-stage-link-btn--sm"
+                      variant="secondary"
+                      size="sm"
                       data-testid="batch-go-to-channel-link"
                     >
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <polygon points="6 4 20 12 6 20 6 4" />
-                      </svg>
-                      <span>{dict.collection.goToChannelBtn}</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                      {dict.collection.goToChannelBtn}
+                      <Icon name="external-link" size="sm" decorative />
+                    </LinkButton>
                   </div>
                 )}
               </div>

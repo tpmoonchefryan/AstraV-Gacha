@@ -1,4 +1,17 @@
 import { useMemo, useState } from "react";
+import {
+  Badge,
+  BrandIcon,
+  Button,
+  Card,
+  EmptyState,
+  FilterChip,
+  Heading,
+  Icon,
+  LinkButton,
+  Text,
+  type Tone,
+} from "@tcrn/ui-react/approved";
 import type { PortalCopy } from "../i18n/portal-copy";
 import type {
   ProposalFactionOption,
@@ -22,6 +35,13 @@ const STATUS_FILTERS: readonly ("all" | ProposalStatus)[] = [
   "implemented",
   "declined",
 ];
+
+const STATUS_TONE: Record<ProposalStatus, Tone> = {
+  pending: "warning",
+  accepted: "accent",
+  implemented: "positive",
+  declined: "danger",
+};
 
 export function ProposalsSection({
   copy,
@@ -54,146 +74,153 @@ export function ProposalsSection({
 
   return (
     <section id="proposals" className="ap-section" aria-labelledby="proposals-heading">
-      <div className="ap-container">
+      <div className="ap-container ap-section-stack">
         <div className="ap-section-head ap-section-head--split">
-          <div>
-            <span className="ap-eyebrow">{copy.proposals.eyebrow}</span>
+          <div className="ap-section-head__copy">
+            <Text variant="caps">{copy.proposals.eyebrow}</Text>
             <h2 id="proposals-heading" className="ap-section-title">
               {copy.proposals.heading}
             </h2>
-            <p className="ap-section-lead">{copy.proposals.lead}</p>
+            <Text size="reading">{copy.proposals.lead}</Text>
           </div>
-          <div className="ap-section-actions">
-            <button
+          <div className="ap-action-row">
+            <Button type="button" variant="primary" size="md" onClick={onOpenProposalModal}>
+              <Icon name="plus" size="sm" decorative />
+              {copy.proposals.proposeBtn}
+            </Button>
+            <Button
               type="button"
-              className="ap-btn ap-btn--primary"
-              onClick={onOpenProposalModal}
-            >
-              + {copy.proposals.proposeBtn}
-            </button>
-            <button
-              type="button"
-              className="ap-btn ap-btn--secondary"
+              variant="secondary"
+              size="md"
+              loading={loading}
               onClick={onRefresh}
-              disabled={loading}
             >
-              ↻ {copy.proposals.refreshBtn}
-            </button>
+              <Icon name="history" size="sm" decorative />
+              {copy.proposals.refreshBtn}
+            </Button>
           </div>
         </div>
 
-        <div className="ap-filter-row" role="group" aria-label={copy.proposals.heading}>
+        <div className="ap-chip-row" role="group" aria-label={copy.proposals.heading}>
           {STATUS_FILTERS.map((status) => {
             const label =
               status === "all" ? copy.proposals.filterAll : copy.proposals.statuses[status];
             return (
-              <button
+              <FilterChip
                 key={status}
-                type="button"
-                className={`ap-chip ${statusFilter === status ? "is-active" : ""}`}
+                variant="subtle"
+                selected={statusFilter === status}
                 onClick={() => setStatusFilter(status)}
               >
                 <span>{label}</span>
-                <span className="ap-chip__count ap-mono">{statusCounts[status]}</span>
-              </button>
+                <span className="ap-mono">({statusCounts[status]})</span>
+              </FilterChip>
             );
           })}
         </div>
 
         {loading && proposals.length === 0 ? (
-          <div className="ap-roster-empty" role="status">
-            {copy.proposals.loading}
-          </div>
+          <EmptyState title={copy.proposals.loading} />
         ) : error && proposals.length === 0 ? (
-          <div className="ap-roster-empty" role="status">
-            {copy.proposals.errorLoad}
-          </div>
+          <EmptyState tone="warning" title={copy.proposals.errorLoad} />
         ) : visibleProposals.length === 0 ? (
-          <div className="ap-proposal-empty">
-            <p>{copy.proposals.empty}</p>
-            <button
-              type="button"
-              className="ap-btn ap-btn--primary ap-btn--sm"
-              onClick={onOpenProposalModal}
-            >
-              + {copy.proposals.proposeBtn}
-            </button>
-          </div>
+          <EmptyState
+            title={copy.proposals.empty}
+            action={
+              <Button type="button" variant="primary" size="md" onClick={onOpenProposalModal}>
+                <Icon name="plus" size="sm" decorative />
+                {copy.proposals.proposeBtn}
+              </Button>
+            }
+          />
         ) : (
           <div className="ap-proposal-grid">
             {visibleProposals.map((item) => (
-              <article key={item.issueNumber} className="ap-proposal-card">
-                <header className="ap-proposal-card__head">
-                  <div>
+              <Card key={item.issueNumber} tone="raised" className="ap-proposal-card">
+                <div className="ap-proposal-card__head">
+                  <div className="ap-proposal-card__title-block">
                     <div className="ap-proposal-card__title-row">
-                      <h3 className="ap-proposal-card__name">{item.name}</h3>
-                      <span className={`ap-status-badge ap-status-badge--${item.status}`}>
+                      <Heading level={3} visualLevel={4}>
+                        {item.name}
+                      </Heading>
+                      <Badge tone={STATUS_TONE[item.status]}>
                         {copy.proposals.statuses[item.status]}
-                      </span>
+                      </Badge>
                     </div>
                     {item.aliases.length > 0 && (
-                      <p className="ap-proposal-card__aliases">{item.aliases.join(" · ")}</p>
+                      <Text size="caption">{item.aliases.join(" · ")}</Text>
                     )}
                   </div>
-                  <span className="ap-proposal-card__issue ap-mono">#{item.issueNumber}</span>
-                </header>
+                  <Text size="caption" className="ap-mono">
+                    #{item.issueNumber}
+                  </Text>
+                </div>
 
-                <div className="ap-proposal-card__tags">
-                  <span className="ap-badge">
+                <div className="ap-chip-row">
+                  <Badge tone="neutral">
                     {copy.proposals.factions[item.faction as ProposalFactionOption] ?? item.faction}
-                  </span>
+                  </Badge>
                   {item.platforms.map((platform) => (
-                    <span key={platform} className="ap-badge ap-badge--platform">
+                    <Badge key={platform} tone="neutral">
                       {copy.proposals.platforms[platform]}
-                    </span>
+                    </Badge>
                   ))}
                   {item.hasWiki && (
-                    <span className="ap-badge ap-badge--wiki">★ {copy.proposals.wikiProvided}</span>
+                    <Badge tone="positive">★ {copy.proposals.wikiProvided}</Badge>
                   )}
                 </div>
 
-                <footer className="ap-proposal-card__foot">
+                <div className="ap-proposal-card__foot">
                   <div className="ap-proposal-card__links">
                     {item.channelUrl && (
-                      <a
+                      <LinkButton
                         href={item.channelUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ap-text-link"
+                        variant="quiet"
+                        size="sm"
                       >
-                        {copy.proposals.channelLink} ↗
-                      </a>
+                        {copy.proposals.channelLink}
+                        <Icon name="external-link" size="sm" decorative />
+                      </LinkButton>
                     )}
                     {item.wikiUrl && (
-                      <a
+                      <LinkButton
                         href={item.wikiUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ap-text-link"
+                        variant="quiet"
+                        size="sm"
                       >
-                        Wiki ↗
-                      </a>
+                        Wiki
+                        <Icon name="external-link" size="sm" decorative />
+                      </LinkButton>
                     )}
-                    <a
+                    <LinkButton
                       href={item.issueUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="ap-text-link"
+                      variant="quiet"
+                      size="sm"
                     >
-                      {copy.proposals.viewOnGithub} ↗
-                    </a>
+                      <BrandIcon name="github" size="sm" decorative />
+                      {copy.proposals.viewOnGithub}
+                    </LinkButton>
                   </div>
-                  <a
+
+                  <LinkButton
                     href={item.issueUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ap-vote-pill ap-mono"
+                    variant="secondary"
+                    size="sm"
                     title={copy.proposals.votesLabel}
+                    className="ap-mono"
                   >
                     👍 {item.votes}
-                  </a>
-                </footer>
-              </article>
+                  </LinkButton>
+                </div>
+              </Card>
             ))}
           </div>
         )}

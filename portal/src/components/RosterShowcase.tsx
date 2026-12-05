@@ -1,4 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  EmptyState,
+  FilterChip,
+  Heading,
+  Icon,
+  InlineAlert,
+  SearchInput,
+  Switch,
+  Tabs,
+  Text,
+  type TabItem,
+} from "@tcrn/ui-react/approved";
 import type {
   ContentIndexManifest,
   FactionShardId,
@@ -61,9 +77,6 @@ export function RosterShowcase({
   const [page, setPage] = useState(1);
   const [highlightedRoleId, setHighlightedRoleId] = useState<string | null>(null);
 
-  // Zoom dialog state
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const pointerDownOutsideRef = useRef(false);
   const [zoomOutfitId, setZoomOutfitId] = useState<string>("orig");
   const [zoomPoseId, setZoomPoseId] = useState<number>(0);
 
@@ -72,7 +85,6 @@ export function RosterShowcase({
     [activeShard],
   );
 
-  // Count roles per primary faction wallet
   const factionCounts = useMemo(() => {
     const counts: Record<FactionWalletId, number> = {
       NIJISANJI: 0,
@@ -89,13 +101,27 @@ export function RosterShowcase({
     return counts;
   }, [indexManifest, streamerMode]);
 
-  // Roles belonging to active primary faction
+  const factionTabItems = useMemo<TabItem[]>(
+    () =>
+      FACTION_TABS.map(({ wallet, shard }) => ({
+        id: shard,
+        label: (
+          <span className="ap-tab-label">
+            <span>{copy.roster.factions[wallet]}</span>
+            <Badge tone={shard === activeShard ? "accent" : "neutral"} className="ap-mono">
+              {factionCounts[wallet]}
+            </Badge>
+          </span>
+        ),
+      })),
+    [activeShard, copy.roster.factions, factionCounts],
+  );
+
   const factionRoles = useMemo(() => {
     if (!indexManifest) return [];
     return indexManifest.roles.filter((r) => r.primaryWallet === activeWallet);
   }, [indexManifest, activeWallet]);
 
-  // Branches available in this faction
   const availableBranches = useMemo(() => {
     const branchCounts = new Map<string, number>();
     for (const r of factionRoles) {
@@ -108,7 +134,6 @@ export function RosterShowcase({
       .map(([branch, count]) => ({ branch, count }));
   }, [factionRoles]);
 
-  // Detail lookup map for active shard
   const detailByRoleNum = useMemo(() => {
     const map = new Map<number, RoleDetailEntry>();
     const pack = shardCache[activeShard];
@@ -119,7 +144,6 @@ export function RosterShowcase({
     return map;
   }, [shardCache, activeShard]);
 
-  // Reset branch/page when faction changes
   useEffect(() => {
     setSelectedBranch("__all__");
     setPage(1);
@@ -129,7 +153,6 @@ export function RosterShowcase({
     setPage(1);
   }, [searchQuery, selectedBranch, multiOutfitOnly, streamerMode]);
 
-  // Handle jump-to-role from duplicate detection in ProposalModal
   useEffect(() => {
     if (!jumpToRoleId || !indexManifest) return;
     const role = indexManifest.roles.find((r) => r.id === jumpToRoleId);
@@ -151,7 +174,12 @@ export function RosterShowcase({
     onJumpConsumed();
   }, [jumpToRoleId, indexManifest, activeShard, onSelectShard, locale, onJumpConsumed]);
 
-  // Filtered roles
+  useEffect(() => {
+    if (!inspectRequest) return;
+    setZoomOutfitId(inspectRequest.initialOutfitId ?? inspectRequest.detail.dna.outfits[0]?.id ?? "orig");
+    setZoomPoseId(0);
+  }, [inspectRequest]);
+
   const filteredRoles = useMemo(() => {
     return factionRoles.filter((role) => {
       if (streamerMode && role.isSensitive) return false;
@@ -169,51 +197,6 @@ export function RosterShowcase({
     return filteredRoles.slice(start, start + PAGE_SIZE);
   }, [filteredRoles, safePage]);
 
-  // Sync native <dialog> for Zoom Inspector
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (inspectRequest) {
-      setZoomOutfitId(inspectRequest.initialOutfitId ?? inspectRequest.detail.dna.outfits[0]?.id ?? "orig");
-      setZoomPoseId(0);
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [inspectRequest]);
-
-  function handleDialogPointerDown(e: React.PointerEvent<HTMLDialogElement>) {
-    const dialog = dialogRef.current;
-    if (!dialog || e.target !== dialog) {
-      pointerDownOutsideRef.current = false;
-      return;
-    }
-    const rect = dialog.getBoundingClientRect();
-    pointerDownOutsideRef.current =
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom;
-  }
-
-  function handleDialogPointerUp(e: React.PointerEvent<HTMLDialogElement>) {
-    const dialog = dialogRef.current;
-    if (!dialog || !pointerDownOutsideRef.current || e.target !== dialog) {
-      pointerDownOutsideRef.current = false;
-      return;
-    }
-    const rect = dialog.getBoundingClientRect();
-    const outside =
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom;
-    pointerDownOutsideRef.current = false;
-    if (outside) dialog.close();
-  }
-
   const showingLabel = copy.roster.showingCount
     .replace("{shown}", String(filteredRoles.length))
     .replace("{total}", String(factionRoles.length));
@@ -224,278 +207,243 @@ export function RosterShowcase({
   const isShardLoading = loadingShard === activeShard && !shardCache[activeShard];
 
   return (
-    <section id="roster" className="ap-section ap-section--tinted" aria-labelledby="roster-heading">
-      <div className="ap-container">
+    <section id="roster" className="ap-section ap-section--band" aria-labelledby="roster-heading">
+      <div className="ap-container ap-section-stack">
         <div className="ap-section-head">
-          <span className="ap-eyebrow">{copy.roster.eyebrow}</span>
+          <Text variant="caps">{copy.roster.eyebrow}</Text>
           <h2 id="roster-heading" className="ap-section-title">
             {copy.roster.heading}
           </h2>
-          <p className="ap-section-lead">{copy.roster.lead}</p>
-          <p className="ap-roster-order-note">{copy.roster.orderNote}</p>
+          <Text size="reading">{copy.roster.lead}</Text>
+          <Text size="meta" tone="strong">
+            {copy.roster.orderNote}
+          </Text>
         </div>
 
-        {/* Faction tabs */}
-        <div className="ap-faction-tabs" role="tablist" aria-label={copy.roster.heading}>
-          {FACTION_TABS.map(({ wallet, shard }) => {
-            const active = shard === activeShard;
-            return (
-              <button
-                key={shard}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`ap-faction-tab ${active ? "is-active" : ""}`}
-                onClick={() => onSelectShard(shard)}
-              >
-                <span>{copy.roster.factions[wallet]}</span>
-                <span className="ap-faction-tab__count ap-mono">{factionCounts[wallet]}</span>
-              </button>
-            );
-          })}
-        </div>
+        <div className="ap-tabs-wrap">
+          <Tabs
+            items={factionTabItems}
+            selectedId={activeShard}
+            onSelect={(id) => onSelectShard(id as FactionShardId)}
+            label={copy.roster.heading}
+          >
+          <div className="ap-roster-panel">
+            <Card tone="quiet" className="ap-roster-controls">
+              <div className="ap-roster-toolbar">
+                <search className="ap-roster-search">
+                  <SearchInput
+                    id="roster-search"
+                    fill
+                    shortcut={false}
+                    aria-label={copy.roster.searchLabel}
+                    placeholder={copy.roster.searchPlaceholder}
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setHighlightedRoleId(null);
+                    }}
+                  />
+                </search>
 
-        {/* Search & filter bar */}
-        <div className="ap-roster-toolbar">
-          <search className="ap-search-box">
-            <label htmlFor="roster-search" className="ap-sr-only">
-              {copy.roster.searchLabel}
-            </label>
-            <svg className="ap-search-box__icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-              <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <input
-              id="roster-search"
-              type="search"
-              className="ap-search-box__input"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setHighlightedRoleId(null);
-              }}
-              placeholder={copy.roster.searchPlaceholder}
-              autoComplete="off"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="ap-search-box__clear"
-                onClick={() => setSearchQuery("")}
-                aria-label={copy.roster.close}
-              >
-                ×
-              </button>
-            )}
-          </search>
+                <div className="ap-roster-switches">
+                  <Switch
+                    checked={multiOutfitOnly}
+                    label={copy.roster.multiOutfitOnly}
+                    onChange={(e) => setMultiOutfitOnly(e.target.checked)}
+                  />
+                  <Switch
+                    checked={streamerMode}
+                    label={copy.roster.streamerModeLabel}
+                    onChange={(e) => setStreamerMode(e.target.checked)}
+                  />
+                </div>
+              </div>
 
-          <div className="ap-roster-toggles">
-            <label className="ap-switch-chip">
-              <input
-                type="checkbox"
-                checked={multiOutfitOnly}
-                onChange={(e) => setMultiOutfitOnly(e.target.checked)}
-              />
-              <span>{copy.roster.multiOutfitOnly}</span>
-            </label>
+              {availableBranches.length > 1 && (
+                <div className="ap-chip-row" role="group" aria-label={copy.roster.allBranches}>
+                  <FilterChip
+                    variant="subtle"
+                    selected={selectedBranch === "__all__"}
+                    onClick={() => setSelectedBranch("__all__")}
+                  >
+                    {copy.roster.allBranches}
+                  </FilterChip>
+                  {availableBranches.map(({ branch, count }) => (
+                    <FilterChip
+                      key={branch}
+                      variant="subtle"
+                      selected={selectedBranch === branch}
+                      onClick={() => setSelectedBranch(branch)}
+                    >
+                      <span>{branch}</span>
+                      <span className="ap-mono">({count})</span>
+                    </FilterChip>
+                  ))}
+                </div>
+              )}
 
-            <label className="ap-switch-chip">
-              <input
-                type="checkbox"
-                checked={streamerMode}
-                onChange={(e) => setStreamerMode(e.target.checked)}
-              />
-              <span>{copy.roster.streamerModeLabel}</span>
-            </label>
-          </div>
-        </div>
+              <div className="ap-roster-meta-row">
+                <Text size="meta" tone="strong">
+                  {showingLabel}
+                </Text>
+                <Text size="meta">{copy.roster.inspectHint}</Text>
+              </div>
+            </Card>
 
-        {/* Branch filter chips */}
-        {availableBranches.length > 1 && (
-          <div className="ap-branch-bar" role="group" aria-label={copy.roster.allBranches}>
-            <button
-              type="button"
-              className={`ap-chip ${selectedBranch === "__all__" ? "is-active" : ""}`}
-              onClick={() => setSelectedBranch("__all__")}
-            >
-              {copy.roster.allBranches}
-            </button>
-            {availableBranches.map(({ branch, count }) => (
-              <button
-                key={branch}
-                type="button"
-                className={`ap-chip ${selectedBranch === branch ? "is-active" : ""}`}
-                onClick={() => setSelectedBranch(branch)}
-              >
-                <span>{branch}</span>
-                <span className="ap-chip__count ap-mono">{count}</span>
-              </button>
-            ))}
-          </div>
-        )}
+            {isShardLoading ? (
+              <EmptyState title={copy.roster.loadingShard} />
+            ) : pageRoles.length === 0 ? (
+              <EmptyState title={copy.roster.emptyResult} />
+            ) : (
+              <div className="ap-roster-grid">
+                {pageRoles.map((role, cardIdx) => {
+                  const detail = detailByRoleNum.get(role.roleNum);
+                  const primaryName = formatRoleDisplayName(role.names, locale);
+                  const secondaryName = formatRoleSecondaryName(role.names, locale);
+                  const isHighlighted = highlightedRoleId === role.id;
+                  const outfits = detail?.dna.outfits ?? [];
+                  const deferClass = cardIdx >= 4 ? "ap-role-card--deferred" : "";
 
-        <div className="ap-roster-meta-row">
-          <span className="ap-roster-count">{showingLabel}</span>
-          <span className="ap-roster-hint">{copy.roster.inspectHint}</span>
-        </div>
+                  return (
+                    <Card
+                      key={role.id}
+                      tone="raised"
+                      className={`ap-role-card ${deferClass} ${isHighlighted ? "is-highlighted" : ""}`}
+                    >
+                      <div className="ap-role-card__head">
+                        <div className="ap-role-card__identity">
+                          <Text size="caption" className="ap-mono">
+                            #{String(role.roleNum).padStart(3, "0")}
+                          </Text>
+                          <div className="ap-role-card__names">
+                            <Heading level={3} visualLevel={4}>
+                              {primaryName}
+                            </Heading>
+                            {secondaryName && <Text size="caption">{secondaryName}</Text>}
+                          </div>
+                        </div>
 
-        {/* Roster grid */}
-        {isShardLoading ? (
-          <div className="ap-roster-empty" role="status">
-            {copy.roster.loadingShard}
-          </div>
-        ) : pageRoles.length === 0 ? (
-          <div className="ap-roster-empty" role="status">
-            {copy.roster.emptyResult}
-          </div>
-        ) : (
-          <div className="ap-roster-grid">
-            {pageRoles.map((role, cardIdx) => {
-              const detail = detailByRoleNum.get(role.roleNum);
-              const primaryName = formatRoleDisplayName(role.names, locale);
-              const secondaryName = formatRoleSecondaryName(role.names, locale);
-              const isHighlighted = highlightedRoleId === role.id;
-              const outfits = detail?.dna.outfits ?? [];
-              const deferClass = cardIdx >= 4 ? "ap-role-card--deferred" : "";
-
-              return (
-                <article
-                  key={role.id}
-                  className={`ap-role-card ${deferClass} ${isHighlighted ? "is-highlighted" : ""}`}
-                >
-                  <header className="ap-role-card__head">
-                    <div className="ap-role-card__identity">
-                      <span className="ap-role-card__num ap-mono">
-                        #{String(role.roleNum).padStart(3, "0")}
-                      </span>
-                      <div>
-                        <h3 className="ap-role-card__name">{primaryName}</h3>
-                        {secondaryName && <p className="ap-role-card__sub">{secondaryName}</p>}
+                        <div className="ap-role-card__badges">
+                          {role.branches[0] && <Badge tone="neutral">{role.branches[0]}</Badge>}
+                          <Badge tone="accent" className="ap-mono">
+                            {role.outfitCount} {copy.roster.outfitsUnit}
+                          </Badge>
+                        </div>
                       </div>
-                    </div>
-                    <div className="ap-role-card__badges">
-                      {role.branches[0] && <span className="ap-badge">{role.branches[0]}</span>}
-                      <span className="ap-badge ap-badge--mono ap-mono">
-                        {role.outfitCount} {copy.roster.outfitsUnit}
-                      </span>
-                    </div>
-                  </header>
 
-                  {/* Neutral Streamer Mode notice ONLY — never expose sensitive reasons */}
-                  {role.isSensitive && !streamerMode && (
-                    <p className="ap-streamer-note">{copy.roster.streamerHiddenNote}</p>
-                  )}
+                      {/* Neutral Streamer Mode notice ONLY — never expose sensitive reasons */}
+                      {role.isSensitive && !streamerMode && (
+                        <InlineAlert tone="warning">{copy.roster.streamerHiddenNote}</InlineAlert>
+                      )}
 
-                  {/* Chronological outfit strip with transparent background-less pixel sprites */}
-                  <div className="ap-outfit-strip" role="list">
-                    {detail && outfits.length > 0 ? (
-                      outfits.map((outfit, idx) => {
-                        const outfitLabel = getOutfitName(role.roleNum, outfit.id, outfit.name);
-                        return (
-                          <button
-                            key={outfit.id}
-                            type="button"
-                            role="listitem"
-                            className="ap-outfit-cell"
-                            onClick={() =>
-                              onInspectRole({
-                                entry: role,
-                                detail,
-                                initialOutfitId: outfit.id,
-                              })
-                            }
-                            title={`${primaryName} — ${outfitLabel}`}
-                          >
-                            <span className="ap-outfit-cell__order ap-mono">{idx + 1}</span>
-                            <div className="ap-outfit-cell__canvas-wrap">
-                              <PixelSprite
-                                role={detail.dna}
-                                outfitId={outfit.id}
-                                size={76}
-                                eager={cardIdx < 6}
-                                label={`${primaryName} — ${outfitLabel}`}
-                              />
-                            </div>
-                            <span className="ap-outfit-cell__label">{outfitLabel}</span>
-                          </button>
-                        );
-                      })
-                    ) : (
-                      <div className="ap-outfit-cell ap-outfit-cell--loading" aria-hidden="true" />
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+                      <div className="ap-outfit-strip" role="list">
+                        {detail && outfits.length > 0 ? (
+                          outfits.map((outfit, idx) => {
+                            const outfitLabel = getOutfitName(role.roleNum, outfit.id, outfit.name);
+                            return (
+                              <button
+                                key={outfit.id}
+                                type="button"
+                                role="listitem"
+                                className="ap-outfit-cell"
+                                onClick={() =>
+                                  onInspectRole({
+                                    entry: role,
+                                    detail,
+                                    initialOutfitId: outfit.id,
+                                  })
+                                }
+                                title={`${primaryName} — ${outfitLabel}`}
+                              >
+                                <span className="ap-outfit-cell__order ap-mono">{idx + 1}</span>
+                                <div className="ap-outfit-cell__canvas-wrap">
+                                  <PixelSprite
+                                    role={detail.dna}
+                                    outfitId={outfit.id}
+                                    size={76}
+                                    eager={cardIdx < 6}
+                                    label={`${primaryName} — ${outfitLabel}`}
+                                  />
+                                </div>
+                                <span className="ap-outfit-cell__label">{outfitLabel}</span>
+                              </button>
+                            );
+                          })
+                        ) : (
+                          <div className="ap-outfit-cell ap-outfit-cell--loading" aria-hidden="true" />
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <nav className="ap-pagination" aria-label={pageLabel}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={safePage <= 1}
+                  onClick={() => {
+                    setPage((p) => Math.max(1, p - 1));
+                    document.getElementById("roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  <Icon name="chevron-left" size="sm" decorative />
+                  {copy.roster.prevPage}
+                </Button>
+                <Text size="meta" tone="strong" className="ap-mono ap-pagination__status">
+                  {pageLabel}
+                </Text>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={safePage >= totalPages}
+                  onClick={() => {
+                    setPage((p) => Math.min(totalPages, p + 1));
+                    document.getElementById("roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  {copy.roster.nextPage}
+                  <Icon name="chevron-right" size="sm" decorative />
+                </Button>
+              </nav>
+            )}
           </div>
-        )}
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <nav className="ap-pagination" aria-label={pageLabel}>
-            <button
-              type="button"
-              className="ap-btn ap-btn--secondary ap-btn--sm"
-              disabled={safePage <= 1}
-              onClick={() => {
-                setPage((p) => Math.max(1, p - 1));
-                document.getElementById("roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              ← {copy.roster.prevPage}
-            </button>
-            <span className="ap-pagination__status ap-mono">{pageLabel}</span>
-            <button
-              type="button"
-              className="ap-btn ap-btn--secondary ap-btn--sm"
-              disabled={safePage >= totalPages}
-              onClick={() => {
-                setPage((p) => Math.min(totalPages, p + 1));
-                document.getElementById("roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              {copy.roster.nextPage} →
-            </button>
-          </nav>
-        )}
+        </Tabs>
+        </div>
       </div>
 
-      {/* Native <dialog> Pixel Zoom Inspector (Modern Web Guidance compliant) */}
-      <dialog
-        ref={dialogRef}
-        className="ap-dialog ap-dialog--zoom"
-        aria-labelledby="zoom-dialog-title"
-        closedby="any"
-        onClose={() => onInspectRole(null)}
-        onPointerDown={handleDialogPointerDown}
-        onPointerUp={handleDialogPointerUp}
+      {/* DS Stage Dialog for Pixel Zoom Inspector */}
+      <Dialog
+        open={Boolean(inspectRequest)}
+        onOpenChange={(open) => {
+          if (!open) onInspectRole(null);
+        }}
+        surface="stage"
+        size="md"
+        title={
+          inspectRequest
+            ? formatRoleDisplayName(inspectRequest.entry.names, locale)
+            : copy.roster.zoomTitle
+        }
+        subtitle={
+          inspectRequest
+            ? [
+                `${copy.roster.zoomTitle} · #${String(inspectRequest.entry.roleNum).padStart(3, "0")}`,
+                formatRoleSecondaryName(inspectRequest.entry.names, locale),
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : undefined
+        }
+        closeLabel={copy.roster.close}
       >
         {inspectRequest && (
-          <div className="ap-dialog__inner">
-            <header className="ap-dialog__head">
-              <div>
-                <p className="ap-dialog__eyebrow ap-mono">
-                  {copy.roster.zoomTitle} · #{String(inspectRequest.entry.roleNum).padStart(3, "0")}
-                </p>
-                <h3 id="zoom-dialog-title" className="ap-dialog__title">
-                  {formatRoleDisplayName(inspectRequest.entry.names, locale)}
-                </h3>
-                {formatRoleSecondaryName(inspectRequest.entry.names, locale) && (
-                  <p className="ap-dialog__subtitle">
-                    {formatRoleSecondaryName(inspectRequest.entry.names, locale)}
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                className="ap-icon-close"
-                onClick={() => dialogRef.current?.close()}
-                aria-label={copy.roster.close}
-              >
-                ✕
-              </button>
-            </header>
-
+          <div className="ap-zoom-body" data-testid="portal-zoom-dialog">
             <div className="ap-zoom-stage">
               <PixelSprite
                 role={inspectRequest.detail.dna}
@@ -508,59 +456,57 @@ export function RosterShowcase({
             </div>
 
             {inspectRequest.entry.isSensitive && (
-              <p className="ap-streamer-note">{copy.roster.streamerHiddenNote}</p>
+              <InlineAlert tone="warning">{copy.roster.streamerHiddenNote}</InlineAlert>
             )}
 
-            <div className="ap-zoom-controls">
-              <div className="ap-zoom-group">
-                <span className="ap-zoom-group__label">{copy.roster.poseLabel}</span>
-                <div className="ap-chip-row">
-                  {copy.roster.poses.map((pose) => (
-                    <button
-                      key={pose.id}
-                      type="button"
-                      className={`ap-chip ${zoomPoseId === pose.id ? "is-active" : ""}`}
-                      onClick={() => setZoomPoseId(pose.id)}
-                    >
-                      {pose.label}
-                    </button>
-                  ))}
-                </div>
+            <div className="ap-zoom-group">
+              <Text size="caption">{copy.roster.poseLabel}</Text>
+              <div className="ap-chip-row">
+                {copy.roster.poses.map((pose) => (
+                  <FilterChip
+                    key={pose.id}
+                    variant="subtle"
+                    selected={zoomPoseId === pose.id}
+                    onClick={() => setZoomPoseId(pose.id)}
+                  >
+                    {pose.label}
+                  </FilterChip>
+                ))}
               </div>
+            </div>
 
-              <div className="ap-zoom-group">
-                <span className="ap-zoom-group__label">
-                  {inspectRequest.detail.dna.outfits.length} {copy.roster.outfitsUnit}
-                </span>
-                <div className="ap-zoom-outfits">
-                  {inspectRequest.detail.dna.outfits.map((outfit, idx) => {
-                    const label = getOutfitName(inspectRequest.entry.roleNum, outfit.id, outfit.name);
-                    const active = outfit.id === zoomOutfitId;
-                    return (
-                      <button
-                        key={outfit.id}
-                        type="button"
-                        className={`ap-outfit-cell ap-outfit-cell--compact ${active ? "is-active" : ""}`}
-                        onClick={() => setZoomOutfitId(outfit.id)}
-                      >
-                        <span className="ap-outfit-cell__order ap-mono">{idx + 1}</span>
-                        <PixelSprite
-                          role={inspectRequest.detail.dna}
-                          outfitId={outfit.id}
-                          poseId={0}
-                          size={56}
-                          eager
-                        />
-                        <span className="ap-outfit-cell__label">{label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="ap-zoom-group">
+              <Text size="caption">
+                {inspectRequest.detail.dna.outfits.length} {copy.roster.outfitsUnit}
+              </Text>
+              <div className="ap-zoom-outfits">
+                {inspectRequest.detail.dna.outfits.map((outfit, idx) => {
+                  const label = getOutfitName(inspectRequest.entry.roleNum, outfit.id, outfit.name);
+                  const active = outfit.id === zoomOutfitId;
+                  return (
+                    <button
+                      key={outfit.id}
+                      type="button"
+                      className={`ap-outfit-cell ap-outfit-cell--stage ${active ? "is-active" : ""}`}
+                      onClick={() => setZoomOutfitId(outfit.id)}
+                    >
+                      <span className="ap-outfit-cell__order ap-mono">{idx + 1}</span>
+                      <PixelSprite
+                        role={inspectRequest.detail.dna}
+                        outfitId={outfit.id}
+                        poseId={0}
+                        size={56}
+                        eager
+                      />
+                      <span className="ap-outfit-cell__label">{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
         )}
-      </dialog>
+      </Dialog>
     </section>
   );
 }
