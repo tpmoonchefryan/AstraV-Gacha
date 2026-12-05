@@ -53,7 +53,7 @@ function pick(record, fields) {
 
 function spriteForGame(role, roleNum, activity) {
   const fields = "id name alias faction branch cohort sex defaultScene skin skinSh outline eyeL eyeR eyeStyle ear horns wings halo tail baseHair earColor wingColor mole earTipColor tailColor tailTipColor hornColor eyeshadow bodyForm outfitsFitYoungForms";
-  const outfitFields = "id name tag body accessories hairOverride hornsOverride earOverride earColorOverride wingsOverride wingColorOverride tailOverride tailColorOverride bodyForm";
+  const outfitFields = "id name tag body accessories hairOverride hornsOverride earOverride earColorOverride wingsOverride wingColorOverride tailOverride tailColorOverride haloOverride bodyForm";
   return { ...pick(role, fields), status: activity, roleNum, outfits: role.outfits.map(outfit => pick(outfit, outfitFields)) };
 }
 

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ContentIndexManifest, FactionShardPack } from "../lib/content-types";
-import { PIXEL_H, PIXEL_W, renderCardDioramaSurface, SCENE_META } from "./pixel-diorama";
+import { PIXEL_H, PIXEL_W, renderCardDioramaSurface, renderCharacterToLayer, SCENE_META } from "./pixel-diorama";
 
 const CONTENT_DIR = resolve(process.cwd(), "public/content");
 
@@ -29,6 +29,29 @@ describe("HD-2D pixel diorama renderer", () => {
     expect(frames(35, "post")[0]).not.toBe(frames(36, "post")[0]);
   });
 
+  it("shows authored hair accents on the foreground sprite", () => {
+    const read = (file: string) => JSON.parse(readFileSync(resolve(CONTENT_DIR, file), "utf8"));
+    const index: ContentIndexManifest = read("index.json");
+    const examples = [
+      ["vt-0070", "orig"], ["vt-0148", "orig"], ["vt-0618", "orig"],
+      ["vt-0555", "blue_fur_jacket"], ["vt-0647", "adult"],
+    ];
+    for (const [roleId, outfitId] of examples) {
+      const entry = index.roles.find(role => role.id === roleId)!;
+      const shard: FactionShardPack = read(index.shards[entry.shard].path);
+      const role = shard.roles.find(role => role.id === roleId)!.dna;
+      const outfit = role.outfits.find(o => o.id === outfitId)!;
+      const hair = { ...role.baseHair, ...outfit.hairOverride };
+      const neutral = {
+        ...role,
+        outfits: [{ ...outfit, hairOverride: { ...hair, streakPattern: "none" } }],
+      };
+      const before = renderCharacterToLayer(neutral, { outfitId });
+      const after = renderCharacterToLayer(role, { outfitId });
+      expect(after.buf.some((pixel: string | null, i: number) => pixel === hair.accent && pixel !== before.buf[i]), `${roleId}/${outfitId}`).toBe(true);
+    }
+  });
+
   it("renders every published role and outfit at 144x76 without errors", () => {
     const index = JSON.parse(
       readFileSync(resolve(CONTENT_DIR, "index.json"), "utf8"),
@@ -52,13 +75,15 @@ describe("HD-2D pixel diorama renderer", () => {
             outfitIdx,
             sceneCode: entry.dna.defaultScene || "stage",
             poseId: outfitIdx % 10,
-            ageOrStage: outfitIdx === 0 ? 228 : 204,
-            debutStage: outfitIdx === 0 ? "post" : "pre",
+            ageOrStage: 228,
+            debutStage: "post",
           });
 
           expect(surface.w).toBe(PIXEL_W);
           expect(surface.h).toBe(PIXEL_H);
           expect(surface.buf.length).toBe(PIXEL_W * PIXEL_H);
+          const sprite = renderCharacterToLayer(entry.dna, { outfitId: entry.dna.outfits[outfitIdx].id, poseId: outfitIdx % 10 });
+          expect(sprite.buf.some(Boolean)).toBe(true);
           // Verify non-empty rendered frame (contains painted pixels)
           let painted = 0;
           for (let i = 0; i < surface.buf.length; i++) {

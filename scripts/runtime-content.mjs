@@ -38,7 +38,7 @@ const KEY_SETS = {
   personalTalent: new Set(["talentId", "roleId", "roleName", "wallet", "name", "tier", "kind", "statGuard", "desc"]),
   dna: new Set(["id", "name", "alias", "faction", "branch", "cohort", "status", "sex", "defaultScene", "skin", "skinSh", "outline", "eyeL", "eyeR", "eyeStyle", "ear", "horns", "wings", "halo", "tail", "baseHair", "earColor", "wingColor", "mole", "earTipColor", "tailColor", "tailTipColor", "hornColor", "eyeshadow", "bodyForm", "outfitsFitYoungForms", "roleNum", "outfits"]),
   hair: new Set(["accent", "accentHi", "ahoge", "bangs", "drillBowColor", "drillSide", "hi", "main", "sh", "streakPattern", "style"]),
-  outfit: new Set(["id", "name", "tag", "body", "accessories", "hairOverride", "hornsOverride", "earOverride", "earColorOverride", "wingsOverride", "wingColorOverride", "tailOverride", "tailColorOverride", "bodyForm"]),
+  outfit: new Set(["id", "name", "tag", "body", "accessories", "hairOverride", "hornsOverride", "earOverride", "earColorOverride", "wingsOverride", "wingColorOverride", "tailOverride", "tailColorOverride", "haloOverride", "bodyForm"]),
   body: new Set(["armband", "beltColor", "bottom", "collarBow", "legRing", "sashCross", "shoes", "skirtPlaid", "sleeveStyle", "sockStyle", "socks", "style", "top", "top2", "trim"]),
 };
 

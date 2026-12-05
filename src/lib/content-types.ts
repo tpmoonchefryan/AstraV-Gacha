@@ -168,6 +168,7 @@ export interface SpriteOutfitDna {
   body: Record<string, unknown>;
   accessories: readonly unknown[];
   hairOverride?: Record<string, unknown>;
+  haloOverride?: string;
 }
 
 export interface SpriteRoleDna {

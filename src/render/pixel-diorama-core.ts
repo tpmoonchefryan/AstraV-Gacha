@@ -1465,12 +1465,19 @@ export function renderCharacterToLayer(role, {
       // Visible inner colored hair lining along lower inner silhouette
       sp.rect(headX - 1, headY + headH, 3, Math.max(3, backLen - headH + 1), hair.accent);
       sp.rect(headX + headW - 2, headY + headH, 3, Math.max(3, backLen - headH + 1), hair.accent);
-    } else if (hair.streakPattern === "tips") {
+    } else if (hair.streakPattern === "tips" || hair.streakPattern === "side_tips") {
       sp.rect(headX - 1, headY + backLen - 2, headW + 2, 4, hair.accent);
     } else if (hair.streakPattern === "gradient") {
       const gy = headY + Math.floor(backLen * 0.55);
       sp.rect(headX - 1, gy, headW + 2, Math.max(3, headY + 2 + backLen - gy), hair.accent);
       sp.rect(headX - 1, gy - 2, headW + 2, 2, mixHex(hair.main, hair.accent, 0.5));
+    } else if (hair.streakPattern === "helix" && hair.accent) {
+      for (let hy = headY + 7; hy < headY + 2 + backLen; hy += 4) {
+        const flip = ((hy - headY) >> 2) % 2 === 0;
+        const hx = flip ? headX - 1 : headX + headW - 2;
+        sp.rect(hx, hy, 3, 2, hair.accent);
+        sp.px(hx + (flip ? 1 : 0), hy + 2, hair.accentHi || shadeHex(hair.accent, 0.16));
+      }
     }
   } else if (hair.style === "twin_tails") {
     // Sculpted voluminous twin tails with pinched top tie, gentle flare & tapered tips
@@ -2165,6 +2172,22 @@ export function renderCharacterToLayer(role, {
   // Tear mole (Kuzuha!)
   if (role.mole === "left") sp.px(headX + 2, headY + 9, "#4d3638");
 
+  // Kemono furry cat muzzle & fur cheeks for Lorou (vt-0165)!
+  if (bodyForm === "lorou") {
+    sp.rect(headX, headY + 3, headW, 4, "#f09c2b"); // Orange fur upper face & brow
+    sp.rect(headX, headY + 7, headW, 4, "#f09c2b"); // Orange fur cheeks
+    sp.rect(headX + 3, headY + 7, headW - 6, 4, "#fff8f0"); // Soft cream-white cat muzzle
+    sp.rect(headX + 4, headY + 11, headW - 8, 1, "#e6d8c3"); // Subtle muzzle chin shadow
+    // Delicate cat whiskers extending across cheeks
+    sp.px(headX - 1, headY + 8, "#c27d32"); sp.px(headX, headY + 9, "#c27d32");
+    sp.px(headX + headW, headY + 8, "#c27d32"); sp.px(headX + headW - 1, headY + 9, "#c27d32");
+    // Orange furred cat hands/wrists when sleeves expose skin
+    if (poseId !== 3 && poseId !== 4) {
+      sp.rect(lArmX, torsoY + torsoH - 2 - stride, 3, 2, "#f09c2b");
+      sp.rect(rArmX, torsoY + torsoH - 2 + stride, 3, 2, "#f09c2b");
+    }
+  }
+
   // Eyes (3x3 expressive pixel eyes with upper lash, pupil, specular glint / star!)
   const drawEye = (ex, ey, col) => {
     if (blink) {
@@ -2190,8 +2213,11 @@ export function renderCharacterToLayer(role, {
   drawEye(headX + 2, eyeY, role.eyeL);
   drawEye(headX + headW - 5, eyeY, role.eyeR);
 
-  // Mouth
-  if (poseId === 1 || poseId === 2) sp.rect(cx - 1, headY + 10, 2, 1, "#d97a7e");
+  // Mouth (or cute pink cat nose + w-mouth for Lorou!)
+  if (bodyForm === "lorou") {
+    sp.px(cx, headY + 8, "#f07c88"); // Pink triangular cat nose
+    sp.px(cx - 1, headY + 10, "#c27a6e"); sp.px(cx + 1, headY + 10, "#c27a6e");
+  } else if (poseId === 1 || poseId === 2) sp.rect(cx - 1, headY + 10, 2, 1, "#d97a7e");
   else sp.px(cx, headY + 10, "#bd7e78");
 
   // Marine's RIGHT-EYE EYEPATCH (viewer's LEFT eye = character's right eye!)
@@ -2272,6 +2298,17 @@ export function renderCharacterToLayer(role, {
     sp.px(headX + 5, headY + 5, hair.sh);
     sp.rect(headX - 1, headY + 4, 2, 6, hair.main);
     sp.rect(headX + headW - 1, headY + 4, 2, 6, hair.main);
+  }
+
+  // Foreground accents stay on the hair when the costume covers the back layer.
+  if (hair.accent && (hair.streakPattern === "fringe" || (hair.streakPattern === "helix" && backLen <= 6))) {
+    sp.line(cx + 2, headY + 1, cx - 1, headY + 4, hair.accent);
+    sp.px(cx + 1, headY + 1, hair.accentHi || hair.accent);
+  } else if (hair.accent && hair.streakPattern === "side_tips") {
+    for (const x of [headX - 1, headX + headW - 1]) {
+      sp.rect(x, headY + 9, 2, 2, hair.accent);
+      sp.px(x, headY + 10, hair.accentHi || hair.accent);
+    }
   }
 
   // *** SPIRAL DRILLS (RIGHT / LEFT / BOTH) WITH CONTINUOUS HELICAL RIBBON & ROOT BOW ***
@@ -2740,7 +2777,102 @@ export function renderCharacterToLayer(role, {
         sp.rect(cx - 5, headY - 5, 10, 1, hal);
         break;
       }
+      case "beret_white":
+        sp.rect(headX - 1, headY - 2, headW + 2, 3, "#f2efe9");
+        sp.rect(headX + 1, headY - 4, headW - 3, 2, "#faf8f5");
+        sp.rect(headX, headY, headW, 1, "#2a2b35");
+        sp.px(cx + 2, headY - 2, "#e0b84c");
+        break;
+      case "beret_red":
+        sp.rect(headX - 1, headY - 2, headW + 2, 3, "#b82432");
+        sp.rect(headX + 1, headY - 4, headW - 3, 2, "#d43b48");
+        sp.rect(headX, headY, headW, 1, "#5c141d");
+        sp.px(headX + 2, headY - 1, "#f2dca4");
+        break;
+      case "military_cap_white":
+        sp.rect(headX + 1, headY - 4, headW - 2, 3, "#f5f6fa");
+        sp.rect(headX + 2, headY - 5, headW - 4, 1, "#ffffff");
+        sp.rect(headX, headY - 1, headW, 2, "#2a2c38");
+        sp.rect(cx - 1, headY - 3, 2, 2, "#e8be4a");
+        break;
+      case "nun_veil":
+        // White wimple headband + long dark nun veil draping down both shoulders
+        sp.rect(headX - 1, headY - 2, headW + 2, 2, "#242530");
+        sp.rect(headX - 2, headY, headW + 4, 2, "#242530");
+        sp.rect(headX, headY + 1, headW, 1, "#f6f7fa");
+        sp.rect(headX - 2, headY + 2, 2, 13, "#242530");
+        sp.rect(headX + headW, headY + 2, 2, 13, "#242530");
+        break;
+      case "red_hood":
+        // Little Red Riding Hood crimson cloak hood + pale inner lace + gold button pin
+        sp.rect(headX - 2, headY - 3, headW + 4, 4, "#c92b36");
+        sp.rect(headX, headY - 5, headW, 2, "#c92b36");
+        sp.px(headX - 2, headY - 4, "#c92b36"); sp.px(headX + headW + 1, headY - 4, "#c92b36");
+        sp.rect(headX - 2, headY + 1, 2, 8, "#a8202a");
+        sp.rect(headX + headW, headY + 1, 2, 8, "#a8202a");
+        sp.px(headX + headW - 3, headY - 1, "#f5d472");
+        break;
+      case "dino_hood":
+        // Olive-green dinosaur/kaiju hood with side lime-gold horn crests!
+        sp.rect(headX - 1, headY - 4, headW + 2, 5, "#606e32");
+        sp.rect(headX + 1, headY - 5, headW - 2, 1, "#7c8e42");
+        sp.rect(headX - 4, headY - 4, 3, 3, "#a8b84c"); sp.px(headX - 4, headY - 5, "#d8e068");
+        sp.rect(headX + headW + 1, headY - 4, 3, 3, "#a8b84c"); sp.px(headX + headW + 3, headY - 5, "#d8e068");
+        sp.rect(headX, headY + 1, headW, 1, "#f2f0e6");
+        sp.px(cx - 2, headY - 3, "#1e2024"); sp.px(cx + 1, headY - 3, "#1e2024");
+        break;
+      case "sunglasses_head":
+        // Sunglasses perched up on crown/forehead (keeps eyes clearly visible!)
+        sp.rect(headX + 2, headY + 1, headW - 4, 1, "#24262e");
+        sp.rect(headX + 2, headY + 1, 4, 2, "#14161c");
+        sp.rect(headX + headW - 6, headY + 1, 4, 2, "#14161c");
+        sp.px(headX + 3, headY + 1, "#626a7a"); sp.px(headX + headW - 5, headY + 1, "#626a7a");
+        break;
+      case "tanuki_leaf":
+        sp.rect(cx - 2, headY - 3, 4, 2, "#4ea846");
+        sp.px(cx - 1, headY - 4, "#74cf68");
+        sp.px(cx + 2, headY - 2, "#387c32");
+        break;
+      case "red_bandana":
+        sp.rect(headX, headY + 2, headW, 2, "#c92b38");
+        sp.rect(headX - 3, headY + 3, 3, 2, "#a8202c");
+        sp.px(headX - 3, headY + 5, "#c92b38");
+        break;
+      case "unicorn_horn":
+        sp.rect(cx - 1, headY - 4, 2, 5, "#fff4f8");
+        sp.px(cx, headY - 5, "#ffdbe8");
+        sp.px(cx - 1, headY - 2, "#f0b4cc"); sp.px(cx, headY - 4, "#f0b4cc");
+        break;
+      case "axolotl_fins":
+        for (const side of [-1, 1]) {
+          const fx = side < 0 ? headX - 5 : headX + headW;
+          sp.rect(fx, headY + 4, 5, 2, "#e84a7e");
+          sp.rect(fx + (side < 0 ? 1 : 0), headY + 6, 4, 2, "#f576a0");
+          sp.px(fx + (side < 0 ? -1 : 5), headY + 3, "#ff9cbc");
+          sp.px(fx + (side < 0 ? -1 : 5), headY + 6, "#e84a7e");
+        }
+        break;
+      case "wrestler_mask":
+        // Keep the 3x3 eye openings (headX+2..headX+4, headY+5..headY+7) and (headX+headW-5..headX+headW-3, headY+5..headY+7) clear
+        sp.rect(headX, headY + 1, headW, 4, "#c92434");
+        sp.rect(headX, headY + 5, 2, 3, "#c92434");
+        sp.rect(headX + headW - 2, headY + 5, 2, 3, "#c92434");
+        sp.rect(cx - 1, headY + 5, 2, 3, "#c92434");
+        sp.rect(headX + 2, headY + 4, 3, 1, "#f5d472");
+        sp.rect(headX + headW - 5, headY + 4, 3, 1, "#f5d472");
+        sp.rect(headX + 2, headY + 8, 3, 1, "#f5d472");
+        sp.rect(headX + headW - 5, headY + 8, 3, 1, "#f5d472");
+        sp.rect(cx - 1, headY + 1, 2, 3, "#f5d472");
+        break;
     }
+  }
+
+  // Draw Lorou's signature crossed blue+red X hairpin after bangs & accessories so bangs never cover it
+  if (bodyForm === "lorou") {
+    sp.px(headX + headW - 3, headY + 3, "#2458b8");
+    sp.px(headX + headW - 2, headY + 4, "#2458b8");
+    sp.px(headX + headW - 2, headY + 3, "#d93b4b");
+    sp.px(headX + headW - 3, headY + 4, "#d93b4b");
   }
 
   return sp;

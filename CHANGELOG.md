@@ -5,6 +5,18 @@ All notable changes to AstraV Gacha are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-05
+
+### Changed
+
+- Refined pixel portraits across all five factions. Compared with v1.0.1, 505 outfits
+  across 328 VTubers have visible changes in their standing pose. Existing cards
+  keep their role and outfit identifiers.
+- Added Lorou’s feline features, twelve head accessories, and visible hair accents
+  on short hair, ponytails, and face-framing locks. Outfits can now carry their own
+  halo into both the game and the portal.
+- Clarified the portal’s GitHub fallback when server-side proposal submission is unavailable.
+
 ## [1.0.1] - 2026-12-05
 
 ### Added

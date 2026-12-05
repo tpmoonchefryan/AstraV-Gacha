@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "contentVersion": "vde38fe9cc45a53e26a81e529e50c06e1",
+  "contentVersion": "v44d91b65a5c57b98c226d459072a7547",
   "roleCount": 649,
   "outfitCount": 1652,
-  "indexSha256": "222b72b639fe91f9f06de7273f6d398cbaeae5dbcb35621157344a1334b876fa",
-  "sha256": "a27ff141bdac3c7a3f5289fb061ae3239a0d7696db8f1cb0e364b7f71bba1ea3",
-  "tag": "content-vde38fe9cc45a53e26a81e529e50c06e1",
+  "indexSha256": "695ba04d72c8a9b4d756e5685bb81390af1026df92b66662291833466487008a",
+  "sha256": "417cc67009d73b7fc1ac53eceaf9b3fda344dce4e4805acae5fee47270492329",
+  "tag": "content-v44d91b65a5c57b98c226d459072a7547",
   "asset": "runtime-content.json.gz",
   "gzipOS": 255
 }
