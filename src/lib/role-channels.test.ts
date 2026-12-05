@@ -46,7 +46,7 @@ describe("role-channels", () => {
 
   it("builds localized deep-link URLs to the portal VTuber proposal form", () => {
     expect(getPortalProposalUrl("zh")).toBe("https://index.vgacha.tcrn-platform.com/?lang=zh-CN&propose=1");
-    expect(getPortalProposalUrl("en")).toBe("https://index.vgacha.tcrn-platform.com/?propose=1");
+    expect(getPortalProposalUrl("en")).toBe("https://index.vgacha.tcrn-platform.com/?lang=en&propose=1");
     expect(getPortalProposalUrl("ja")).toBe("https://index.vgacha.tcrn-platform.com/?lang=ja&propose=1");
     expect(getPortalProposalUrl("ko")).toBe("https://index.vgacha.tcrn-platform.com/?lang=ko&propose=1");
   });

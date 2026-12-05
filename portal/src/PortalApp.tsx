@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { tcrnLocaleMetadata } from "@tcrn/ui-copy-state";
 import {
   Badge,
@@ -19,7 +19,6 @@ import type {
   ContentIndexManifest,
   FactionShardId,
   FactionShardPack,
-  LocaleCode,
 } from "../../src/lib/content-types";
 import { GameplaySection } from "./components/GameplaySection";
 import { HeroShowcase, type PortalPageId } from "./components/HeroShowcase";
@@ -123,9 +122,7 @@ export function PortalApp() {
   const [activeShard, setActiveShard] = useState<FactionShardId>("nijisanji");
   const [shardCache, setShardCache] = useState<Partial<Record<FactionShardId, FactionShardPack>>>({});
   const [loadingShard, setLoadingShard] = useState<FactionShardId | null>(null);
-  const [outfitLocTable, setOutfitLocTable] = useState<
-    Partial<Record<LocaleCode, Record<string, string>>>
-  >({});
+  const [translationsByPath, setTranslationsByPath] = useState<Record<string, Record<string, string>>>({});
 
   const [inspectRequest, setInspectRequest] = useState<RosterInspectRequest | null>(null);
   const [jumpToRoleId, setJumpToRoleId] = useState<string | null>(null);
@@ -144,9 +141,18 @@ export function PortalApp() {
     return params.get("propose") === "1" || window.location.hash === "#propose";
   });
 
-  const loadedLocKeysRef = useRef<Set<string>>(new Set());
-  const copy = PORTAL_COPY[locale];
+  const roleCount = indexManifest?.roleCount.toLocaleString(locale) ?? "…";
+  const outfitCount = indexManifest?.outfitCount.toLocaleString(locale) ?? "…";
+  const copy = useMemo(() => PORTAL_COPY[locale](roleCount, outfitCount), [locale, roleCount, outfitCount]);
   const gameLocale = toGameLocale(locale);
+  const visibleShard = activePage === "roster" ? activeShard : activePage === "overview" ? "nijisanji" : undefined;
+  const descriptor = visibleShard && indexManifest?.shards[visibleShard];
+  const cachedShard = visibleShard && shardCache[visibleShard];
+  const translationShard = inspectRequest?.entry.shard ?? visibleShard;
+  const translationPath = translationShard && gameLocale !== "zh"
+    ? indexManifest?.shards[translationShard]?.localized?.[gameLocale]?.path
+    : undefined;
+  const currentTranslations = translationPath ? translationsByPath[translationPath] : undefined;
 
   const navigatePage = useCallback((nextPage: PortalPageId, options?: { openProposal?: boolean }) => {
     setActivePage(nextPage);
@@ -205,6 +211,12 @@ export function PortalApp() {
   }, [locale, copy.docTitle]);
 
   useEffect(() => {
+    if (indexManifest) {
+      document.querySelector<HTMLMetaElement>('meta[name="description"]')?.setAttribute("content", copy.hero.subtitle);
+    }
+  }, [indexManifest, copy.hero.subtitle]);
+
+  useEffect(() => {
     document.documentElement.dataset.tcrnTheme = theme;
     try {
       localStorage.setItem("astrav-portal.theme", theme);
@@ -230,53 +242,44 @@ export function PortalApp() {
   }, []);
 
   useEffect(() => {
-    if (!indexManifest) return;
-    let cancelled = false;
+    if (!visibleShard || !descriptor || cachedShard) return;
+    const controller = new AbortController();
+    setLoadingShard(visibleShard);
+    fetch(`/content/${descriptor.path.replace(/^\/+/, "")}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<FactionShardPack>;
+      })
+      .then((pack) => {
+        if (!controller.signal.aborted) setShardCache((prev) => ({ ...prev, [visibleShard]: pack }));
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingShard(null);
+      });
+    return () => controller.abort();
+  }, [visibleShard, descriptor, cachedShard]);
 
-    const descriptor = indexManifest.shards[activeShard];
-    if (!descriptor) return;
-
-    if (!shardCache[activeShard]) {
-      setLoadingShard(activeShard);
-      fetch(`/content/${descriptor.path.replace(/^\/+/, "")}`)
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json() as Promise<FactionShardPack>;
-        })
-        .then((pack) => {
-          if (cancelled) return;
-          setShardCache((prev) => ({ ...prev, [activeShard]: pack }));
-          setLoadingShard((cur) => (cur === activeShard ? null : cur));
-        })
-        .catch(() => {
-          if (!cancelled) setLoadingShard((cur) => (cur === activeShard ? null : cur));
-        });
-    }
-
-    if (gameLocale !== "zh") {
-      const locAsset = descriptor.localized?.[gameLocale];
-      const cacheKey = `${activeShard}:${gameLocale}`;
-      if (locAsset && !loadedLocKeysRef.current.has(cacheKey)) {
-        loadedLocKeysRef.current.add(cacheKey);
-        fetch(`/content/${locAsset.path.replace(/^\/+/, "")}`)
-          .then((res) => (res.ok ? (res.json() as Promise<Record<string, string>>) : null))
-          .then((entries) => {
-            if (!entries || cancelled) return;
-            setOutfitLocTable((prev) => ({
-              ...prev,
-              [gameLocale]: { ...(prev[gameLocale] ?? {}), ...entries },
-            }));
-          })
-          .catch(() => {
-            loadedLocKeysRef.current.delete(cacheKey);
-          });
+  useEffect(() => {
+    if (!translationPath || currentTranslations) return;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const res = await fetch(`/content/${translationPath.replace(/^\/+/, "")}`, { signal: controller.signal });
+        if (!res.ok) return;
+        const entries: Record<string, string> = await res.json();
+        if (!controller.signal.aborted) setTranslationsByPath((prev) => ({ ...prev, [translationPath]: entries }));
+      } catch {
+        // Keep the original outfit names until this asset is available.
       }
-    }
-
-    return () => {
-      cancelled = true;
     };
-  }, [indexManifest, activeShard, shardCache, gameLocale]);
+    void load();
+    window.addEventListener("online", load);
+    return () => {
+      controller.abort();
+      window.removeEventListener("online", load);
+    };
+  }, [translationPath, currentTranslations]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -360,11 +363,9 @@ export function PortalApp() {
 
   const getOutfitName = useCallback(
     (roleNum: number, outfitId: string, fallback: string): string => {
-      if (gameLocale === "zh") return fallback;
-      const key = `outfit.${roleNum}.${outfitId}`;
-      return outfitLocTable[gameLocale]?.[key] ?? fallback;
+      return currentTranslations?.[`outfit.${roleNum}.${outfitId}`] ?? fallback;
     },
-    [gameLocale, outfitLocTable],
+    [currentTranslations],
   );
 
   const paradeItems = useMemo(() => {
@@ -527,8 +528,8 @@ export function PortalApp() {
           <HeroShowcase
             copy={copy}
             locale={locale}
-            roleCount={indexManifest?.roleCount ?? 649}
-            outfitCount={indexManifest?.outfitCount ?? 1652}
+            roleCount={roleCount}
+            outfitCount={outfitCount}
             paradeItems={paradeItems}
             onInspectRole={(entry, detail) => setInspectRequest({ entry, detail })}
             onNavigatePage={navigatePage}

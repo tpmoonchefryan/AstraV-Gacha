@@ -16,6 +16,18 @@ const GAME_ONLY_PUBLIC_FILES = [
   "healthz",
 ];
 
+function portalContentCounts() {
+  return {
+    name: "portal-content-counts",
+    transformIndexHtml(html: string) {
+      const index = JSON.parse(fs.readFileSync(path.join(repoRoot, "public/content/index.json"), "utf8"));
+      return html
+        .replace("{{roleCount}}", index.roleCount.toLocaleString("en"))
+        .replace("{{outfitCount}}", index.outfitCount.toLocaleString("en"));
+    },
+  };
+}
+
 function stripGameOnlyPublicFiles() {
   return {
     name: "strip-game-only-public-files",
@@ -33,7 +45,7 @@ function stripGameOnlyPublicFiles() {
 export default defineConfig({
   root: portalDir,
   publicDir: path.join(repoRoot, "public"),
-  plugins: [react(), stripGameOnlyPublicFiles()],
+  plugins: [react(), portalContentCounts(), stripGameOnlyPublicFiles()],
   resolve: {
     alias: {
       "@game": path.join(repoRoot, "src"),

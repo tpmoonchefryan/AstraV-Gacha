@@ -173,7 +173,7 @@ describe("portal worker API", () => {
     expect(body.error).toBe("turnstile_failed");
   });
 
-  it("blocks duplicate VTubers already in the 649 roster with 409 Conflict", async () => {
+  it("blocks duplicate VTubers already in the current roster with 409 Conflict", async () => {
     const env: PortalWorkerEnv = {
       ASSETS: createMockAssets(),
       GITHUB_TOKEN: "tok",

@@ -23,8 +23,8 @@ export type PortalPageId = "overview" | "gameplay" | "roster" | "proposals";
 export interface HeroShowcaseProps {
   copy: PortalCopy;
   locale: PortalLocale;
-  roleCount: number;
-  outfitCount: number;
+  roleCount: string;
+  outfitCount: string;
   paradeItems: readonly { entry: RoleIndexEntry; detail: RoleDetailEntry }[];
   onInspectRole: (entry: RoleIndexEntry, detail: RoleDetailEntry) => void;
   onNavigatePage: (page: PortalPageId) => void;
@@ -130,10 +130,10 @@ export function HeroShowcase({
             <div className="ap-kpi-grid">
               <StatCard
                 label={copy.hero.statRoles}
-                value={roleCount.toLocaleString(locale)}
+                value={roleCount}
                 tone="accent"
               />
-              <StatCard label={copy.hero.statOutfits} value={outfitCount.toLocaleString(locale)} />
+              <StatCard label={copy.hero.statOutfits} value={outfitCount} />
               <StatCard label={copy.hero.statFactions} value="5" />
               <StatCard
                 label={copy.hero.statOffline}

@@ -199,8 +199,10 @@ export interface PortalCopy {
   };
 }
 
-export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
-  en: {
+type PortalCopyFactory = (roleCount: string, outfitCount: string) => PortalCopy;
+
+export const PORTAL_COPY: Record<PortalLocale, PortalCopyFactory> = {
+  en: (roleCount, outfitCount) => ({
     docTitle: "AstraV Gacha — Official Portal & VTuber Pixel Roster",
     nav: {
       overview: "Overview",
@@ -218,11 +220,11 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       eyebrow: "Non-Profit Open-Source VTuber Collectible",
       title: "AstraV Gacha",
       subtitle:
-        "Tear tactile foil packs, collect live-rendered 48×48 pixel dioramas across 649 VTubers and 1,652 outfits, trade faction points, and build your archive offline in any browser.",
+        `Tear tactile foil packs, collect live-rendered 48×48 pixel dioramas across ${roleCount} VTubers and ${outfitCount} outfits, trade faction points, and build your archive offline in any browser.`,
       llmBadgePrefix: "Developed entirely by LLMs under",
       llmBadgeSuffix: "",
       ctaPlay: "Play AstraV Gacha",
-      ctaRoster: "Browse 649 VTubers",
+      ctaRoster: `Browse ${roleCount} VTubers`,
       ctaPropose: "Propose a VTuber",
       ctaGithub: "GitHub",
       statRoles: "VTubers",
@@ -296,13 +298,13 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
         { title: "Four-Language Cards", desc: "UI and full card copy localized in Simplified Chinese, English, Japanese, and Korean." },
         { title: "Streamer Mode", desc: "One-click toggle in Profile hides designated entries during livestreams." },
         { title: "Local-First Privacy", desc: "IndexedDB & gzip export/import saves stay strictly on your device with zero tracking." },
-        { title: "Dedicated Non-Humanoid Models", desc: "Bespoke 48×48 pixel models for non-humanoid VTubers alongside 1,652 layered outfits." },
+        { title: "Dedicated Non-Humanoid Models", desc: `Bespoke 48×48 pixel models for non-humanoid VTubers alongside ${outfitCount} layered outfits.` },
       ],
     },
     roster: {
       eyebrow: "Transparent Pixel Gallery",
       heading: "Included VTuber Roster",
-      lead: "Browse all 649 VTubers grouped by faction. Every transparent pixel sprite is rendered live by AstraV Gacha's pixel engine—click any outfit to inspect poses up close.",
+      lead: `Browse all ${roleCount} VTubers grouped by faction. Every transparent pixel sprite is rendered live by AstraV Gacha's pixel engine—click any outfit to inspect poses up close.`,
       orderNote: "Multiple outfits are arranged in chronological / release order starting with each VTuber's default outfit.",
       searchLabel: "Search VTubers",
       searchPlaceholder: "Search by name in EN / ZH / JA / KO...",
@@ -339,7 +341,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
     proposals: {
       eyebrow: "Community Proposals",
       heading: "Propose a New VTuber",
-      lead: "Submit a VTuber you would love to see added. Each submission creates a tracked GitHub Issue—duplicates against the 649 included VTubers or existing proposals are automatically blocked.",
+      lead: `Submit a VTuber you would love to see added. Each submission creates a tracked GitHub Issue—duplicates against the ${roleCount} included VTubers or existing proposals are automatically blocked.`,
       proposeBtn: "Propose a VTuber",
       refreshBtn: "Refresh List",
       filterAll: "All",
@@ -393,7 +395,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       turnstileLabel: "Bot verification",
       turnstileRequired: "Please complete the verification check before submitting.",
       duplicateRosterTitle: "Already included in AstraV Gacha",
-      duplicateRosterDesc: "{name} is already part of the 649-VTuber roster.",
+      duplicateRosterDesc: `{name} is already part of the ${roleCount}-VTuber roster.`,
       duplicateRosterAction: "Jump to Roster Card",
       duplicateProposalTitle: "Already proposed (#{number})",
       duplicateProposalDesc: "{name} already has an active proposal. Duplicate submissions are disabled—upvote the existing GitHub Issue instead!",
@@ -424,8 +426,8 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       licenseLink: "Licenses",
       privacyLink: "Privacy",
     },
-  },
-  "zh-CN": {
+  }),
+  "zh-CN": (roleCount, outfitCount) => ({
     docTitle: "AstraV Gacha — 官方导览站与全收录 VTuber 像素图鉴",
     nav: {
       overview: "概览",
@@ -443,11 +445,11 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       eyebrow: "非营利开源 VTuber 像素抽卡收藏",
       title: "AstraV Gacha",
       subtitle:
-        "撕开拟真锡箔卡包，实时渲染 649 位虚拟主播、1,652 套 48×48 像素小剧场造型，跨阵营兑换积分与单推包，在任意浏览器离线珍藏。",
+        `撕开拟真锡箔卡包，实时渲染 ${roleCount} 位虚拟主播、${outfitCount} 套 48×48 像素小剧场造型，跨阵营兑换积分与单推包，在任意浏览器离线珍藏。`,
       llmBadgePrefix: "本项目完全由 LLM 开发，基于",
       llmBadgeSuffix: "框架",
       ctaPlay: "打开游戏开始抽卡",
-      ctaRoster: "浏览 649 位主播像素画廊",
+      ctaRoster: `浏览 ${roleCount} 位主播像素画廊`,
       ctaPropose: "提案新增主播",
       ctaGithub: "GitHub 仓库",
       statRoles: "收录主播",
@@ -521,13 +523,13 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
         { title: "四语卡面本地化", desc: "游戏界面与全量卡面文案完整支持简中、英文、日文、韩文实时切换。" },
         { title: "一键主播模式", desc: "档案页开启主播模式后，自动隐藏指定主播条目，直播游玩更安心。" },
         { title: "纯本地隐私架构", desc: "IndexedDB 存档与 gzip 跨设备迁移全程留在本地浏览器，零后端上报。" },
-        { title: "非人形专属像素建模", desc: "除 1,652 套分层衣装外，为非人形虚拟主播打造独立专属 48×48 像素素体。" },
+        { title: "非人形专属像素建模", desc: `除 ${outfitCount} 套分层衣装外，为非人形虚拟主播打造独立专属 48×48 像素素体。` },
       ],
     },
     roster: {
       eyebrow: "无背景透明像素画廊",
       heading: "全收录主播像素清单",
-      lead: "按五大阵营分类展示全部 649 位收录主播及其无背景透明像素形象；点击任意一套衣装即可放大鉴赏并切换动作姿态。",
+      lead: `按五大阵营分类展示全部 ${roleCount} 位收录主播及其无背景透明像素形象；点击任意一套衣装即可放大鉴赏并切换动作姿态。`,
       orderNote: "拥有多件衣服的主播，衣装按时间 / 发布顺序自左向右依次排列（首套为初始造型）。",
       searchLabel: "检索主播",
       searchPlaceholder: "输入中 / 英 / 日 / 韩任意名称搜索...",
@@ -564,7 +566,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
     proposals: {
       eyebrow: "社区新增提案",
       heading: "提案新增虚拟主播",
-      lead: "欢迎提交希望加入游戏的主播！表单将自动转化为 GitHub Issue 公开追踪；系统会实时比对已收录 649 人与已有提案，禁止重复提交同一主播。",
+      lead: `欢迎提交希望加入游戏的主播！表单将自动转化为 GitHub Issue 公开追踪；系统会实时比对已收录 ${roleCount} 人与已有提案，禁止重复提交同一主播。`,
       proposeBtn: "发起新增主播提案",
       refreshBtn: "刷新列表",
       filterAll: "全部",
@@ -618,7 +620,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       turnstileLabel: "人机验证",
       turnstileRequired: "请先完成人机验证后再提交。",
       duplicateRosterTitle: "该主播已经收录在 AstraV Gacha 中",
-      duplicateRosterDesc: "「{name}」已在现有 649 位主播图鉴内，无需重复提案。",
+      duplicateRosterDesc: `「{name}」已在现有 ${roleCount} 位主播图鉴内，无需重复提案。`,
       duplicateRosterAction: "前往画廊查看她的像素形象",
       duplicateProposalTitle: "已有相同主播的提案（#{number}）",
       duplicateProposalDesc: "「{name}」已有人提交过提案，无法重复提交——欢迎前往对应 GitHub Issue 点 👍 支持加速排期！",
@@ -649,8 +651,8 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       licenseLink: "许可协议",
       privacyLink: "隐私说明",
     },
-  },
-  ja: {
+  }),
+  ja: (roleCount, outfitCount) => ({
     docTitle: "AstraV Gacha — 公式ポータル・収録 VTuber ピクセル図鑑",
     nav: {
       overview: "概要",
@@ -668,11 +670,11 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       eyebrow: "非営利・オープンソース VTuber ピクセルコレクション",
       title: "AstraV Gacha",
       subtitle:
-        "フォイルパックを開封し、649 名の VTuber と 1,652 着の 48×48 ピクセルジオラマをリアルタイム描画で収集。陣営ポイント交換やオフライン PWA 動作に対応。",
+        `フォイルパックを開封し、${roleCount} 名の VTuber と ${outfitCount} 着の 48×48 ピクセルジオラマをリアルタイム描画で収集。陣営ポイント交換やオフライン PWA 動作に対応。`,
       llmBadgePrefix: "本プロジェクトは完全に LLM によって開発されています：",
       llmBadgeSuffix: "フレームワーク採用",
       ctaPlay: "AstraV Gacha を遊ぶ",
-      ctaRoster: "649 名のピクセル一覧を見る",
+      ctaRoster: `${roleCount} 名のピクセル一覧を見る`,
       ctaPropose: "ライバー追加を提案",
       ctaGithub: "GitHub",
       statRoles: "収録 VTuber",
@@ -706,13 +708,13 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
         { title: "4 言語カード対応", desc: "UI とカード本文を簡体字中国語・英語・日本語・韓国語で即座に切替可能。" },
         { title: "配信者モード", desc: "ワンクリックで配信者モード対象ライバーを非表示にできます。" },
         { title: "ローカル完結プライバシー", desc: "セーブデータは IndexedDB と gzip 移行コードのみ。外部送信は一切ありません。" },
-        { title: "非人型専用ピクセルモデル", desc: "1,652 着の衣装に加え、非人型ライバー向けの専用 48×48 モデルを個別設計。" },
+        { title: "非人型専用ピクセルモデル", desc: `${outfitCount} 着の衣装に加え、非人型ライバー向けの専用 48×48 モデルを個別設計。` },
       ],
     },
     roster: {
       eyebrow: "透過ピクセルギャラリー",
       heading: "収録ライバー一覧",
-      lead: "全 649 名の VTuber を陣営別に表示。背景なしの透過ピクセルスプライトをリアルタイム描画しており、クリックで拡大とポーズ切替ができます。",
+      lead: `全 ${roleCount} 名の VTuber を陣営別に表示。背景なしの透過ピクセルスプライトをリアルタイム描画しており、クリックで拡大とポーズ切替ができます。`,
       orderNote: "複数衣装のあるライバーは、初期衣装から時系列・公開順に左から並んでいます。",
       searchLabel: "ライバー検索",
       searchPlaceholder: "日 / 英 / 中 / 韓の名前で検索...",
@@ -749,7 +751,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
     proposals: {
       eyebrow: "コミュニティ提案",
       heading: "新規ライバー追加提案",
-      lead: "収録してほしい VTuber をフォームから提案できます。送信すると GitHub Issue に自動変換され、収録済み 649 名および既存提案との重複送信は自動で防止されます。",
+      lead: `収録してほしい VTuber をフォームから提案できます。送信すると GitHub Issue に自動変換され、収録済み ${roleCount} 名および既存提案との重複送信は自動で防止されます。`,
       proposeBtn: "ライバー追加を提案する",
       refreshBtn: "一覧を更新",
       filterAll: "すべて",
@@ -803,7 +805,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       turnstileLabel: "ボット対策認証",
       turnstileRequired: "送信前に認証チェックを完了してください。",
       duplicateRosterTitle: "すでに収録済みです",
-      duplicateRosterDesc: "「{name}」はすでに 649 名の収録リストに含まれています。",
+      duplicateRosterDesc: `「{name}」はすでに ${roleCount} 名の収録リストに含まれています。`,
       duplicateRosterAction: "ギャラリーで見る",
       duplicateProposalTitle: "すでに提案済みです（#{number}）",
       duplicateProposalDesc: "「{name}」の提案はすでに存在するため重複送信できません。既存 Issue に 👍 リアクションで応援してください！",
@@ -834,8 +836,8 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       licenseLink: "ライセンス",
       privacyLink: "プライバシー",
     },
-  },
-  ko: {
+  }),
+  ko: (roleCount, outfitCount) => ({
     docTitle: "AstraV Gacha — 공식 포털 및 VTuber 픽셀 도감",
     nav: {
       overview: "개요",
@@ -853,11 +855,11 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       eyebrow: "비영리 오픈소스 VTuber 픽셀 가챠 컬렉션",
       title: "AstraV Gacha",
       subtitle:
-        "호일 팩을 개봉하고 649명의 VTuber와 1,652벌의 48×48 픽셀 디오라마를 실시간 렌더링으로 수집하세요. 진영 포인트 교환과 오프라인 PWA를 지원합니다.",
+        `호일 팩을 개봉하고 ${roleCount}명의 VTuber와 ${outfitCount}벌의 48×48 픽셀 디오라마를 실시간 렌더링으로 수집하세요. 진영 포인트 교환과 오프라인 PWA를 지원합니다.`,
       llmBadgePrefix: "이 프로젝트는 전 과정을 LLM이 개발했습니다:",
       llmBadgeSuffix: "프레임워크 기반",
       ctaPlay: "AstraV Gacha 플레이",
-      ctaRoster: "649명 픽셀 갤러리 보기",
+      ctaRoster: `${roleCount}명 픽셀 갤러리 보기`,
       ctaPropose: "신규 버튜버 제안",
       ctaGithub: "GitHub",
       statRoles: "수록 버튜버",
@@ -891,13 +893,13 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
         { title: "4개 언어 카드 지원", desc: "UI와 모든 카드 문구가 중국어 간체·영어·일본어·한국어로 즉시 전환됩니다." },
         { title: "스트리머 모드", desc: "프로필에서 한 번에 켜고 끄며 방송 시 지정 항목을 숨길 수 있습니다." },
         { title: "로컬 우선 프라이버시", desc: "IndexedDB와 gzip 내보내기/가져오기는 전적으로 기기에만 저장됩니다." },
-        { title: "비인간형 전용 픽셀 모델", desc: "1,652벌의 의상 외에 비인간형 버튜버를 위한 전용 48×48 픽셀 모델을 구현했습니다." },
+        { title: "비인간형 전용 픽셀 모델", desc: `${outfitCount}벌의 의상 외에 비인간형 버튜버를 위한 전용 48×48 픽셀 모델을 구현했습니다.` },
       ],
     },
     roster: {
       eyebrow: "투명 픽셀 갤러리",
       heading: "수록 버튜버 목록",
-      lead: "전체 649명의 버튜버를 진영별로 확인하세요. 배경 없는 픽셀 스프라이트가 실시간 렌더링되며, 클릭하면 확대 및 포즈 전환이 가능합니다.",
+      lead: `전체 ${roleCount}명의 버튜버를 진영별로 확인하세요. 배경 없는 픽셀 스프라이트가 실시간 렌더링되며, 클릭하면 확대 및 포즈 전환이 가능합니다.`,
       orderNote: "여러 의상이 있는 버튜버는 기본 의상부터 시간·공개 순으로 왼쪽에서 오른쪽으로 정렬됩니다.",
       searchLabel: "버튜버 검색",
       searchPlaceholder: "한 / 영 / 중 / 일 이름으로 검색...",
@@ -934,7 +936,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
     proposals: {
       eyebrow: "커뮤니티 제안",
       heading: "신규 버튜버 추가 제안",
-      lead: "추가되었으면 하는 버튜버를 제안해 주세요. 제출된 폼은 GitHub Issue로 자동 생성되며, 기존 수록 649명 및 이미 제안된 버튜버는 중복 제출할 수 없습니다.",
+      lead: `추가되었으면 하는 버튜버를 제안해 주세요. 제출된 폼은 GitHub Issue로 자동 생성되며, 기존 수록 ${roleCount}명 및 이미 제안된 버튜버는 중복 제출할 수 없습니다.`,
       proposeBtn: "신규 버튜버 제안하기",
       refreshBtn: "새로고침",
       filterAll: "전체",
@@ -988,7 +990,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       turnstileLabel: "봇 방지 확인",
       turnstileRequired: "제출 전 봇 방지 확인을 완료해 주세요.",
       duplicateRosterTitle: "이미 AstraV Gacha에 수록되어 있습니다",
-      duplicateRosterDesc: "'{name}'은(는) 이미 649명 수록 목록에 포함되어 있습니다.",
+      duplicateRosterDesc: `'{name}'은(는) 이미 ${roleCount}명 수록 목록에 포함되어 있습니다.`,
       duplicateRosterAction: "갤러리에서 보기",
       duplicateProposalTitle: "이미 제안된 버튜버입니다 (#{number})",
       duplicateProposalDesc: "'{name}'에 대한 제안이 이미 존재해 중복 제출할 수 없습니다. 기존 Issue에 👍로 응원해 주세요!",
@@ -1019,8 +1021,8 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       licenseLink: "라이선스",
       privacyLink: "개인정보",
     },
-  },
-  fr: {
+  }),
+  fr: (roleCount, outfitCount) => ({
     docTitle: "AstraV Gacha — Portail officiel & Galerie pixel des VTubers",
     nav: {
       overview: "Présentation",
@@ -1038,11 +1040,11 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       eyebrow: "Collection VTuber pixel art open source et non lucrative",
       title: "AstraV Gacha",
       subtitle:
-        "Déchirez des boosters métallisés, collectionnez 649 VTubers et 1 652 tenues en dioramas pixel 48×48 rendus en temps réel, échangez vos points de faction et jouez hors ligne.",
+        `Déchirez des boosters métallisés, collectionnez ${roleCount} VTubers et ${outfitCount} tenues en dioramas pixel 48×48 rendus en temps réel, échangez vos points de faction et jouez hors ligne.`,
       llmBadgePrefix: "Développé entièrement par des LLM sous le cadre",
       llmBadgeSuffix: "",
       ctaPlay: "Jouer à AstraV Gacha",
-      ctaRoster: "Explorer les 649 VTubers",
+      ctaRoster: `Explorer les ${roleCount} VTubers`,
       ctaPropose: "Proposer un VTuber",
       ctaGithub: "GitHub",
       statRoles: "VTubers",
@@ -1076,13 +1078,13 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
         { title: "Cartes en quatre langues", desc: "Interface et textes de cartes localisés en chinois simplifié, anglais, japonais et coréen." },
         { title: "Mode Streamer", desc: "Interrupteur instantané dans Profil pour masquer les entrées désignées en direct." },
         { title: "Confidentialité locale", desc: "Sauvegardes IndexedDB et import/export gzip stockés exclusivement sur votre appareil." },
-        { title: "Modèles non humanoïdes dédiés", desc: "Sprites 48×48 sur mesure pour les VTubers non humanoïdes en plus des 1 652 tenues." },
+        { title: "Modèles non humanoïdes dédiés", desc: `Sprites 48×48 sur mesure pour les VTubers non humanoïdes en plus des ${outfitCount} tenues.` },
       ],
     },
     roster: {
       eyebrow: "Galerie pixel transparente",
       heading: "Liste des VTubers inclus",
-      lead: "Parcourez les 649 VTubers classés par faction. Chaque sprite transparent est rendu en direct par le moteur du jeu — cliquez pour zoomer et changer de pose.",
+      lead: `Parcourez les ${roleCount} VTubers classés par faction. Chaque sprite transparent est rendu en direct par le moteur du jeu — cliquez pour zoomer et changer de pose.`,
       orderNote: "Lorsqu'un VTuber possède plusieurs tenues, elles sont présentées par ordre chronologique en commençant par sa tenue d'origine.",
       searchLabel: "Rechercher un VTuber",
       searchPlaceholder: "Rechercher par nom (EN / ZH / JA / KO)...",
@@ -1119,7 +1121,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
     proposals: {
       eyebrow: "Propositions communautaires",
       heading: "Proposer un nouveau VTuber",
-      lead: "Soumettez le VTuber que vous souhaitez voir ajouté. Chaque proposition crée une Issue GitHub suivie ; les doublons avec les 649 VTubers inclus ou les propositions existantes sont automatiquement bloqués.",
+      lead: `Soumettez le VTuber que vous souhaitez voir ajouté. Chaque proposition crée une Issue GitHub suivie ; les doublons avec les ${roleCount} VTubers inclus ou les propositions existantes sont automatiquement bloqués.`,
       proposeBtn: "Proposer un VTuber",
       refreshBtn: "Actualiser",
       filterAll: "Tout",
@@ -1173,7 +1175,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       turnstileLabel: "Vérification anti-bot",
       turnstileRequired: "Veuillez compléter la vérification avant d'envoyer.",
       duplicateRosterTitle: "Déjà inclus dans AstraV Gacha",
-      duplicateRosterDesc: "{name} figure déjà parmi les 649 VTubers inclus.",
+      duplicateRosterDesc: `{name} figure déjà parmi les ${roleCount} VTubers inclus.`,
       duplicateRosterAction: "Voir dans la galerie",
       duplicateProposalTitle: "Déjà proposé (#{number})",
       duplicateProposalDesc: "Une proposition existe déjà pour {name}. Les doublons sont bloqués — ajoutez un 👍 sur l'Issue existante !",
@@ -1204,5 +1206,5 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
       licenseLink: "Licences",
       privacyLink: "Confidentialité",
     },
-  },
+  }),
 };

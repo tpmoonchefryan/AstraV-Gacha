@@ -185,7 +185,7 @@ export function ProposalModal({
     [copy.proposals.factions],
   );
 
-  // Real-time 3-layer duplicate check (649 included VTubers + existing GitHub proposals)
+  // Real-time 3-layer duplicate check (included VTubers + existing GitHub proposals)
   const liveDuplicate = useMemo<DuplicateMatch | null>(() => {
     if (!name.trim() && !channelUrl.trim() && parsedAliases.length === 0) return null;
     return findDuplicateMatch(

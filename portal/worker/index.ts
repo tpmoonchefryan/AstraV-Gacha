@@ -333,7 +333,7 @@ export async function handlePortalRequest(
         }
       }
 
-      // Authoritative 3-layer deduplication against the 649 included VTubers + live GitHub proposals
+      // Authoritative 3-layer deduplication against the current roster + live GitHub proposals
       let rosterCandidates: RosterMatchCandidate[];
       let liveProposals: ProposalSummary[];
       try {

@@ -19,10 +19,6 @@ export function getActiveRoleChannelUrl(
 }
 
 export function getPortalProposalUrl(locale: LocaleCode): string {
-  const params = new URLSearchParams();
-  if (locale === "zh") params.set("lang", "zh-CN");
-  else if (locale === "ja") params.set("lang", "ja");
-  else if (locale === "ko") params.set("lang", "ko");
-  params.set("propose", "1");
+  const params = new URLSearchParams({ lang: locale === "zh" ? "zh-CN" : locale, propose: "1" });
   return `${GAME_COMMUNITY_LINKS.portalBase}?${params.toString()}`;
 }

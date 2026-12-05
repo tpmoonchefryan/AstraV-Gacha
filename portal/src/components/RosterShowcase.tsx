@@ -81,7 +81,7 @@ export function RosterShowcase({
       psplive: 0,
       繁星: 0,
     };
-    if (!indexManifest) return counts;
+    if (!indexManifest) return null;
     for (const role of indexManifest.roles) {
       if (streamerMode && role.isSensitive) continue;
       counts[role.primaryWallet] = (counts[role.primaryWallet] ?? 0) + 1;
@@ -97,7 +97,7 @@ export function RosterShowcase({
           <span className="ap-tab-label">
             <span>{copy.roster.factions[wallet]}</span>
             <Badge tone={shard === activeShard ? "accent" : "neutral"} className="ap-mono">
-              {factionCounts[wallet]}
+              {factionCounts?.[wallet] ?? "…"}
             </Badge>
           </span>
         ),
@@ -266,13 +266,13 @@ export function RosterShowcase({
 
               <div className="ap-roster-meta-row">
                 <Text size="meta" tone="strong">
-                  {showingLabel}
+                  {indexManifest ? showingLabel : "…"}
                 </Text>
                 <Text size="meta">{copy.roster.inspectHint}</Text>
               </div>
             </Card>
 
-            {isShardLoading ? (
+            {!indexManifest || isShardLoading ? (
               <EmptyState title={copy.roster.heading} description={copy.roster.loadingShard} />
             ) : pageRoles.length === 0 ? (
               <EmptyState title={copy.roster.heading} description={copy.roster.emptyResult} />

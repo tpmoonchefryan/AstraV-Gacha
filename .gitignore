@@ -7,3 +7,14 @@ dist-portal/
 .env
 .env.*
 .DS_Store
+
+# Local candidate lists, source references, and original authoring material
+/.reference-cache/
+/content/
+/design/
+/docs
+/decisions/
+/vtuber-collection.md
+/mobile-rendering.md
+/tools/draw-art.py
+/*.local.md

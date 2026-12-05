@@ -280,7 +280,7 @@ export function findDuplicateMatch(
     ? extractCanonicalChannelKey(candidate.channelUrl)
     : null;
 
-  // 1. Check against the 649 already-included VTubers first
+  // 1. Check against the included VTubers first
   if (candidateNameKeys.size > 0) {
     for (const role of roster) {
       const roleNames = [

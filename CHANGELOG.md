@@ -5,7 +5,7 @@ All notable changes to AstraV Gacha are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-05
 
 ### Added
 
@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Live application screenshots (`screenshots/`) and gameplay guide in `README`.
 - Direct unauthenticated HTTPS download support in `scripts/content-release.mjs`
   for public content releases.
+- Public five-language portal for browsing outfits and proposing VTubers, with
+  links from the game profile and links to active VTubers’ channels.
 
 ### Changed
 
@@ -26,6 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   public-schema allowlist validation in `scripts/runtime-content.mjs`.
 - Expanded free market shelf variety and added bulk faction-point pack
   redemption in the Shop.
+- The portal now reads role and outfit totals from the content pack in every
+  language, including its HTML description.
+- Shared Git ignore rules keep candidate lists and original design material local.
+
+### Fixed
+
+- English game sessions open the proposal form in English.
+- Outfit translations now load independently of the faction data and remain
+  available in the gallery and outfit viewer.
 
 ### Removed
 

@@ -11,6 +11,7 @@ try {
     ["talents-and-batch-summary.mjs"],
     ["compressed-save.mjs"],
     ["localized-cards.mjs", "--offline"],
+    ["portal-regressions.mjs"],
   ];
   for (const [file, ...args] of checks) {
     const child = spawn(process.execPath, ["tests/" + file, url, ...args], { stdio: "inherit" });

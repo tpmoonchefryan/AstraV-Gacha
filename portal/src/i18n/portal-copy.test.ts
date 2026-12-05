@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveBrowserPortalLocale, resolvePortalLocale } from "./portal-copy";
+import { PORTAL_COPY, PORTAL_LOCALES, resolveBrowserPortalLocale, resolvePortalLocale } from "./portal-copy";
 
 describe("portal locale resolution", () => {
   it("maps supported languages accurately", () => {
@@ -24,5 +24,21 @@ describe("portal locale resolution", () => {
     expect(resolveBrowserPortalLocale(["de-DE", "es-ES", "ru-RU"])).toBe("zh-CN");
     expect(resolveBrowserPortalLocale([])).toBe("zh-CN");
     expect(resolveBrowserPortalLocale(null)).toBe("zh-CN");
+  });
+});
+
+describe("portal content totals", () => {
+  it.each(PORTAL_LOCALES)("uses the content counts throughout the $code portal", ({ code }) => {
+    const roleCount = (1234).toLocaleString(code);
+    const outfitCount = (5678).toLocaleString(code);
+    const copy = PORTAL_COPY[code](roleCount, outfitCount);
+    for (const line of [
+      copy.hero.subtitle, copy.hero.ctaRoster, copy.roster.lead,
+      copy.proposals.lead, copy.proposals.duplicateRosterDesc,
+    ]) {
+      expect(line).toContain(roleCount);
+    }
+    expect(copy.hero.subtitle).toContain(outfitCount);
+    expect(copy.gameplay.highlights.some(({ desc }) => desc.includes(outfitCount))).toBe(true);
   });
 });

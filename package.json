@@ -1,6 +1,6 @@
 {
   "name": "astrav-gacha",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.12.1",
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "pnpm run build:content && vitest run",
     "content:package": "node scripts/content-release.mjs package",
-    "test:mobile": "node scripts/test-mobile.mjs"
+    "test:mobile": "pnpm run build:portal && node scripts/test-mobile.mjs"
   },
   "dependencies": {
     "@tcrn/ui-copy-state": "4.2.0",
