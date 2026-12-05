@@ -403,7 +403,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopyFactory> = {
       successTitle: "Proposal created!",
       successDesc: "GitHub Issue #{number} has been opened and added to the community proposal list.",
       successViewIssue: "Open GitHub Issue",
-      submitFallbackHint: "Direct submission API is not enabled in this preview environment. You can submit with one click on GitHub instead:",
+      submitFallbackHint: "Server-side direct submission is not configured yet (missing GitHub token). You can submit with one click on GitHub instead:",
       openGithubIssue: "Open Pre-filled GitHub Issue",
       errors: {
         invalid_name: "Please enter a valid VTuber name (1–80 characters).",
@@ -628,7 +628,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopyFactory> = {
       successTitle: "提案提交成功！",
       successDesc: "已自动创建 GitHub Issue #{number} 并同步到页面提案列表。",
       successViewIssue: "查看新建的 GitHub Issue",
-      submitFallbackHint: "当前本地预览环境未启用服务端提交接口，你可以一键带着表单内容前往 GitHub 提交：",
+      submitFallbackHint: "当前站点尚未配置服务端直连提交密钥（GITHUB_TOKEN），你可以一键带着表单内容前往 GitHub 提交：",
       openGithubIssue: "前往 GitHub 预填提交",
       errors: {
         invalid_name: "请输入有效的主播名称（1–80 个字符）。",
@@ -813,7 +813,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopyFactory> = {
       successTitle: "提案を送信しました！",
       successDesc: "GitHub Issue #{number} が作成され、提案一覧に追加されました。",
       successViewIssue: "GitHub Issue を開く",
-      submitFallbackHint: "このプレビュー環境では API 送信が無効です。入力済みの内容で GitHub Issue を開けます：",
+      submitFallbackHint: "現在サーバー経由の直接送信（GITHUB_TOKEN）が未設定です。入力済みの内容で GitHub Issue を開いて送信できます：",
       openGithubIssue: "GitHub で入力済み Issue を開く",
       errors: {
         invalid_name: "ライバー名を 1〜80 文字で入力してください。",
@@ -998,7 +998,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopyFactory> = {
       successTitle: "제안이 등록되었습니다!",
       successDesc: "GitHub Issue #{number}이(가) 생성되어 제안 목록에 반영되었습니다.",
       successViewIssue: "GitHub Issue 열기",
-      submitFallbackHint: "이 미리보기 환경에서는 API 제출이 비활성화되어 있습니다. 입력한 내용으로 GitHub에서 바로 제출할 수 있습니다:",
+      submitFallbackHint: "현재 서버 직접 제출 키(GITHUB_TOKEN)가 설정되지 않았습니다. 입력한 내용으로 GitHub에서 바로 제출할 수 있습니다:",
       openGithubIssue: "미리 채워진 GitHub Issue 열기",
       errors: {
         invalid_name: "유효한 버튜버 이름(1~80자)을 입력해 주세요.",
@@ -1183,7 +1183,7 @@ export const PORTAL_COPY: Record<PortalLocale, PortalCopyFactory> = {
       successTitle: "Proposition créée !",
       successDesc: "L'Issue GitHub #{number} a été créée et ajoutée à la liste.",
       successViewIssue: "Ouvrir l'Issue GitHub",
-      submitFallbackHint: "L'API directe n'est pas activée dans cet aperçu. Vous pouvez ouvrir une Issue pré-remplie sur GitHub :",
+      submitFallbackHint: "L'envoi direct côté serveur n'est pas encore configuré (clé GITHUB_TOKEN absente). Vous pouvez ouvrir une Issue pré-remplie sur GitHub :",
       openGithubIssue: "Ouvrir l'Issue GitHub pré-remplie",
       errors: {
         invalid_name: "Veuillez saisir un nom valide (1 à 80 caractères).",
